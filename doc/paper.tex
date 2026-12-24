@@ -1,0 +1,301 @@
+\documentclass[11pt]{amsart}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\IfFileExists{geometry.sty}{\usepackage[letterpaper,left=0.75in,right=0.75in,top=0.7in,bottom=0.8in]{geometry}}{\setlength{\textwidth}{7in}\setlength{\textheight}{9.4in}\setlength{\oddsidemargin}{-0.25in}\setlength{\evensidemargin}{-0.25in}\setlength{\topmargin}{-0.5in}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\author{Frank Vega}
+\address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
+\email{vega.frank@gmail.com}
+\title{UGC + MIM Hardness $\Rightarrow$ $\mathrm{P}=\mathrm{NP}$}
+\date{December 24, 2026}
+\subjclass[2020]{68W25, 05C69, 05C70, 68V15}
+\keywords{maximum induced matching; regular graphs; edge dominating set; 2-packing; Unique Games Conjecture; Lean 4}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+An induced matching of a graph is a set of edges that are pairwise not touching and not joined by an edge. For a graph in which every edge is written with a first endpoint, the triangle graph replaces every edge $uv$ by a triangle on $u$, $v$ and a new vertex $w_e$, with weights $1/\deg$ on the two new sides and a large weight $M$ on the original edge. We characterize the edge dominating sets of the triangle graph by three conditions on their endpoints and bound their weight by the cost of independent sets. For a $D$-regular graph with $n$ vertices the minimum weight of an edge dominating set of the triangle graph is $(n-\rho)/D$, where $\rho$ is the largest size of a $2$-packing. The line graph of a $d$-regular graph $G$ is $D$-regular with $D=2d-2$, and its $2$-packings are the induced matchings of $G$. Hence the minimum weight of an edge dominating set of the triangle graph of the line graph is $(|E|-\operatorname{mim}(G))/D$, where $\operatorname{mim}(G)$ is the largest size of an induced matching, and every maximal induced matching $J$ gives an edge dominating set $F(J)$ of weight at most $\frac{D(D+1)}{D^2+1}$ times the minimum. For every $c>0$ and all sufficiently large $d$ this ratio is at most $2$ and at most $c\,D/\log^2D$. Moreover, $\mathrm{P}=\mathrm{NP}$ follows from the Unique Games Conjecture together with two hypotheses: that there are $c_0>0$ and $d_1$ such that for every $d\ge d_1$ a polynomial-time approximation of MIM on $d$-regular graphs within a factor $r$ with $1\le r\le c_0\,d/\log^2d$ implies $\mathrm{P}=\mathrm{NP}$, and that every ratio $\rho$ such that $(|E|-|J|)/D$ is at most $\rho$ times the minimum weight, for every maximal induced matching $J$, is attained by a polynomial-time approximation of MIM on $d$-regular graphs. The results are verified in Lean~4.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Two edges of a graph are \emph{touching} if they have a common endpoint. An \emph{induced matching} is a set of edges such that no two of them are touching and no edge of the graph touches two of them, and the \emph{maximum induced matching} problem (MIM) asks for an induced matching of largest size. This paper studies MIM on $d$-regular graphs.
+
+A \emph{$2$-packing} of a graph is a set of vertices whose closed neighborhoods are pairwise disjoint; the induced matchings of a graph are exactly the $2$-packings of its line graph (Lemma~\ref{lem:line}), and the line graph of a $d$-regular graph is $(2d-2)$-regular. The paper therefore studies the minimum edge dominating set of the \emph{triangle graph} of a regular graph and relates it to $2$-packings, and then applies the results to the line graph. The contributions are the following.
+\begin{enumerate}
+\item A characterization of the edge dominating sets of the triangle graph by three conditions on their endpoints (Theorem~\ref{thm:char}).
+\item Matching lower and upper bounds for the weight of an edge dominating set in terms of independent sets (Theorems~\ref{thm:lower} and~\ref{thm:upper}).
+\item The exact minimum weight $(n-\rho)/D$ for $D$-regular graphs, and the ratio $\frac{D(D+1)}{D^2+1}$ of the edge dominating set built from a maximal $2$-packing (Theorem~\ref{thm:regular}).
+\item For a $d$-regular graph $G$, the minimum weight $(|E|-\operatorname{mim}(G))/(2d-2)$ of an edge dominating set of the triangle graph of the line graph, and the same ratio for maximal induced matchings (Theorem~\ref{thm:induced}).
+\item The main theorem (Theorem~\ref{thm:main}): for every $c>0$ and all sufficiently large $d$, this ratio is at most $2$ and at most $c\,D/\log^2D$.
+\item The implication $\mathrm{P}=\mathrm{NP}$ from the Unique Games Conjecture and Hypotheses~\ref{hyp:hard} and~\ref{hyp:transfer} (Section~\ref{sec:hyp} and Theorem~\ref{thm:main}(3)).
+\item A Lean~4 formalization of all results (Section~\ref{sec:lean}).
+\end{enumerate}
+
+\section{State of the art}\label{sec:art}
+\paragraph{Induced matchings.} Induced matchings were introduced by Stockmeyer and Vazirani, who proved that deciding whether a graph has an induced matching of a given size is NP-complete~\cite{StockmeyerVazirani1982}. Duckworth, Manlove and Zito gave an approximation algorithm with asymptotic performance ratio $d-1$ for MIM on $d$-regular graphs, for each $d\ge3$, and proved that MIM is APX-complete on $d$-regular graphs for each $d\ge3$~\cite{DuckworthManloveZito2005}. Zito showed that the largest induced matchings of a regular graph of degree $d$ can be approximated with a performance ratio less than $d$~\cite{Zito1999}.
+
+\paragraph{Edge dominating sets.} The minimum edge dominating set problem is NP-hard, already on planar and on bipartite graphs of maximum degree $3$, and it is equivalent to the minimum maximal matching problem~\cite{YannakakisGavril1980}; every maximal matching is therefore a $2$-approximation. A $2$-approximation also exists for the weighted problem~\cite{FujitoNagamochi2002}. Approximating the problem within a factor smaller than $7/6$ is NP-hard~\cite{ChlebikChlebikova2006}.
+
+\paragraph{Unique Games Conjecture.} The Unique Games Conjecture (UGC) was formulated by Khot~\cite{Khot2002}, and a proof of it was released by OpenAI on October~6, 2026~\cite{OpenAI2026UGC,Moshkovitz2026}. Austrin, Khot and Safra proved that it is UG-hard, under randomized reductions, to approximate the independent set problem in a degree-$d$ graph within a factor $\Omega(d/\log^2d)$~\cite{AustrinKhotSafra2011}. Chalermsook, Laekhanukit and Nanongkai proved that, for every constant $\varepsilon>0$ and every sufficiently large $d\le\operatorname{polylog}n$, approximating MIM on $d$-regular graphs within a factor $d^{1/2-\varepsilon}$ is hard unless $\mathrm{NP}\subseteq\mathrm{ZPTIME}(n^{\operatorname{polylog}n})$~\cite{ChalermsookLaekhanukitNanongkai2013}.
+
+\paragraph{Formal verification.} The formalization uses the Lean~4 theorem prover~\cite{deMoura2021} and its mathematical library Mathlib~\cite{Mathlib2020}.
+
+\section{Definitions}\label{sec:defs}
+Let $G=(V,E)$ be a finite graph in which every edge $e$ is written once as $(u,v)$ with $u$ first; write $R(u,v)$ for the written edges. The \emph{degree} $\deg(x)$ is the number of edges $e$ with $x$ as an endpoint. Two vertices $u,v$ are \emph{adjacent} if $(u,v)$ or $(v,u)$ is written.
+
+The \emph{triangle graph} $H_M(G)$ has the vertices $x$ for $x\in V$ and one new vertex $w_e$ for each edge $e$ of $G$. For every edge $e=(u,v)$ it has the following edges.
+\begin{itemize}
+\item The edge $u - v$ of weight $M$ (a \emph{border}).
+\item The edge $u - w_e$ of weight $1/\deg(v)$ (a \emph{left edge}).
+\item The edge $w_e - v$ of weight $1/\deg(u)$ (a \emph{right edge}).
+\end{itemize}
+Every edge $e=(u,v)$ gives the triangle on $u$, $w_e$ and $v$. A set $F$ of edges of $H_M(G)$ is an \emph{edge dominating set} if every edge of $H_M(G)$ shares an endpoint with an edge of $F$. Let $V(F)$ be the set of endpoints of the edges of $F$ and let $w(F)$ be the sum of the weights of the edges of $F$.
+
+\section{The edge dominating sets}\label{sec:main}
+\begin{theorem}[Characterization]\label{thm:char}
+Let $F$ be a set of edges of $H_M(G)$.
+\begin{enumerate}
+\item $F$ is an edge dominating set if and only if the following three conditions hold.
+\begin{enumerate}
+\item For every edge $e=(u,v)$, $u\in V(F)$ or $v\in V(F)$.
+\item For every edge $e=(u,v)$, $u\in V(F)$ or $w_e\in V(F)$.
+\item For every edge $e=(u,v)$, $w_e\in V(F)$ or $v\in V(F)$.
+\end{enumerate}
+\item If $F$ is an edge dominating set, then for every edge $e=(u,v)$ of $G$:
+\begin{enumerate}
+\item $u\in V(F)$ or $v\in V(F)$;
+\item if $u\notin V(F)$, the right edge $w_e - v$ is in $F$;
+\item if $v\notin V(F)$, the left edge $u - w_e$ is in $F$.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) An edge of $H_M(G)$ shares an endpoint with an edge of $F$ if and only if one of its endpoints is in $V(F)$. The border $u - v$ of $e=(u,v)$ gives (a), the left edge $u - w_e$ gives (b) and the right edge $w_e - v$ gives (c).
+
+(2) Let $F$ be an edge dominating set. (a) is condition (a) of (1). (b) Let $u\notin V(F)$. Condition (b) of (1) gives $w_e\in V(F)$, so some edge of $F$ has the endpoint $w_e$. The edges of $H_M(G)$ with the endpoint $w_e$ are the left edge $u - w_e$ and the right edge $w_e - v$ of $e$. The left edge has the endpoint $u\notin V(F)$, so it is not in $F$, and therefore the right edge is in $F$. (c) is symmetric: for $v\notin V(F)$, condition (c) of (1) gives $w_e\in V(F)$, the right edge $w_e - v$ is not in $F$, so the left edge is.
+\end{proof}
+
+Let $I(F)$ be the set of vertices of $G$ that are not in $V(F)$. By Theorem~\ref{thm:char}(2)(a), no edge of $G$ has both endpoints in $I(F)$.
+
+\section{The weight of an edge dominating set}\label{sec:cost}
+Let $c(u)=1/\max\{\deg(y): y \text{ adjacent to } u\}$ for a vertex $u$ with a neighbor. For a set $I$ of vertices of $G$ let
+\[
+\operatorname{pay}(I)=\sum_{e=(u,v),\,u\in I}\frac1{\deg(u)}+\sum_{e=(u,v),\,v\in I}\frac1{\deg(v)},
+\]
+let $\operatorname{rest}(I)$ be the set of vertices of positive degree that are not in $I$ and not adjacent to a vertex of $I$, and let
+\[
+\operatorname{cost}(I)=\operatorname{pay}(I)+\sum_{u\in\operatorname{rest}(I)}c(u).
+\]
+
+\begin{theorem}\label{thm:basic}
+Let $F_0$ be the set of all left edges and all right edges.
+\begin{enumerate}
+\item $F_0$ is an edge dominating set.
+\item If $M\ge 0$ and $F$ contains a border then $w(F)\ge M$.
+\item If $w(F_0)<M$ and $F$ is an edge dominating set with $w(F)\le w(F_0)$, then $F$ contains no border.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The left edge $u - w_e$ of $e=(u,v)$ shares $u$ with the border $u - v$ and with itself, and the right edge $w_e - v$ shares $w_e$ with the left edge $u - w_e$ and with itself. (2) The weights are non-negative, so $w(F)$ is at least the weight $M$ of one of its edges. (3) A border in $F$ would give $w(F)\ge M>w(F_0)\ge w(F)$ by (2); $M\ge 0$ because $w(F_0)\ge 0$ and $w(F_0)<M$.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+Let $M\ge 0$ and let $F$ be an edge dominating set that contains no border. Then there is a set $I$ of vertices of $G$ such that no edge of $G$ has both endpoints in $I$ and $w(F)\ge\operatorname{cost}(I)$.
+\end{theorem}
+
+\begin{proof}
+Let $I=I(F)$. No edge of $G$ has both endpoints in $I$ by Theorem~\ref{thm:char}(2)(a). Every edge of $F$ is a left or right edge; call the endpoint of $G$ on which it ends in $V$ its \emph{target} and the other endpoint of $e$ its \emph{partner}; the weight of the edge is $1/\deg$ of the partner, and the target and the partner are adjacent. Assign to the edges of $F$ the following roles. For an edge $e=(u,v)$ with $u\in I$ the right edge of $e$ is in $F$ by Theorem~\ref{thm:char}(2)(b), its partner is $u$, and its weight is $1/\deg(u)$; for $v\in I$ the left edge of $e$ is in $F$ by (2)(c), with partner $v$ and weight $1/\deg(v)$. These are different edges of $F$ for different pairs (edge, side). For $u\in\operatorname{rest}(I)$, the vertex $u$ is not in $I$, so $u\in V(F)$; some edge of $F$ has the target $u$, and its partner is adjacent to $u$, hence not in $I$, so this edge is none of the edges of the first kind. Its weight is $1/\deg$ of a neighbor of $u$, which is at least $c(u)$, and different vertices $u$ give different edges because the edge has the target $u$. The weights are non-negative, so $w(F)$ is at least the sum over the edges used, which is $\operatorname{pay}(I)+\sum_{u\in\operatorname{rest}(I)}c(u)$.
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+Let $M\ge 0$ and let $I$ be a set of vertices of $G$ such that no edge of $G$ has both endpoints in $I$. Then there is an edge dominating set $F$ without borders with $w(F)\le\operatorname{cost}(I)$.
+\end{theorem}
+
+\begin{proof}
+Let $F$ consist of the right edge of every edge $e=(u,v)$ with $u\in I$, the left edge of every edge $e=(u,v)$ with $v\in I$, and, for every $u\in\operatorname{rest}(I)$, an edge on which $u$ is the target whose partner is a neighbor of $u$ of largest degree, of weight $c(u)$. The weights add up to at most $\operatorname{pay}(I)+\sum_{u\in\operatorname{rest}(I)}c(u)$ since the weights are non-negative. Every vertex $u\notin I$ of positive degree is an endpoint of $F$: if $u$ is adjacent to $y\in I$, the edge of $G$ between them gives an edge of the first two kinds with target $u$; otherwise $u\in\operatorname{rest}(I)$. A border $u - v$ has an endpoint outside $I$, because no edge of $G$ has both endpoints in $I$, and this endpoint has positive degree. A left edge $u - w_e$ shares $u$ with $F$ if $u\notin I$, and shares $w_e$ with the right edge of $e$ if $u\in I$. A right edge $w_e - v$ shares $v$ with $F$ if $v\notin I$ and $w_e$ with the left edge of $e$ if $v\in I$.
+\end{proof}
+
+\begin{theorem}\label{thm:pay}
+If $G$ has no loops, then $\operatorname{pay}(I)$ is the number of vertices of $I$ of positive degree.
+\end{theorem}
+
+\begin{proof}
+A vertex $x\in I$ is the first endpoint of some edges and the second endpoint of others, and since there are no loops $\deg(x)$ is the sum of these two numbers. So $x$ contributes $\deg(x)\cdot\frac1{\deg(x)}=1$ if $\deg(x)>0$, and nothing otherwise.
+\end{proof}
+
+\section{Correctness for regular graphs}\label{sec:regular}
+Let $D\ge1$. A graph $G$ is \emph{$D$-regular} if it has no loops, no two written edges on the same pair of vertices, and every vertex has degree $D$. Let $n$ be its number of vertices. For a vertex $x$ let $N(x)$ be the set of its neighbors and $N[x]=N(x)\cup\{x\}$, so that $|N(x)|=D$ and $|N[x]|=D+1$; for a set $I$ of vertices let $N(I)=\bigcup_{x\in I}N(x)$. A \emph{$2$-packing} is a set $J$ of vertices such that the sets $N[x]$, $x\in J$, are pairwise disjoint. A $2$-packing is \emph{maximal} if no vertex can be added to it, and $\rho=\rho(G)$ is the largest size of a $2$-packing. Throughout this section $M\ge0$ and $w(F_0)<M$, where $F_0$ is as in Theorem~\ref{thm:basic}. For a $2$-packing $J$, $F(J)$ is the set $F$ of Theorem~\ref{thm:upper} for $I=J$: it consists of the right edge of every edge $e=(u,v)$ with $u\in J$, the left edge of every edge $e=(u,v)$ with $v\in J$, and, for every vertex $u$ outside $J\cup N(J)$, one edge $u-w_e$ or $w_e-v$ attached to $u$.
+
+\begin{lemma}\label{lem:cost-regular}
+Let $G$ be $D$-regular and let $I$ be a set of vertices such that no edge of $G$ has both endpoints in $I$. Then $D\operatorname{cost}(I)=n+(D-1)|I|-|N(I)|$. If $J$ is a $2$-packing, then $J$ is independent, $D\operatorname{cost}(J)=n-|J|$ and $(D+1)|J|\le n$. If $I$ is independent, there is a $2$-packing $J$ with $\operatorname{cost}(J)\le\operatorname{cost}(I)$.
+\end{lemma}
+
+\begin{proof}
+Every vertex has degree $D$, so $\operatorname{pay}(I)=|I|$ by Theorem~\ref{thm:pay} and $c(u)=1/D$ for every vertex $u$. Since $I$ is independent, $\operatorname{rest}(I)$ is the set of vertices outside $I\cup N(I)$, so $|\operatorname{rest}(I)|=n-|I|-|N(I)|$ and $D\operatorname{cost}(I)=D|I|+n-|I|-|N(I)|$. If $x,y\in J$ were adjacent then $y\in N[x]\cap N[y]$, which is excluded, so $J$ is independent. The sets $N(x)$, $x\in J$, are pairwise disjoint and have $D$ elements, so $|N(J)|=D|J|$ and $D\operatorname{cost}(J)=n-|J|$; the sets $J$ and $N(J)$ are disjoint, so $(D+1)|J|\le n$. For the last statement we argue by induction on $|I|$. If $I$ is a $2$-packing, take $J=I$. Otherwise there are $x\ne y$ in $I$ and a vertex $z\in N[x]\cap N[y]$; as $I$ is independent, $z\in N(x)\cap N(y)$. For $I'=I\setminus\{x\}$ we have $N(I)\subseteq N(I')\cup(N(x)\setminus\{z\})$, so $|N(I)|\le|N(I')|+D-1$, and
+\[
+D\operatorname{cost}(I')=n+(D-1)(|I|-1)-|N(I')|\le n+(D-1)|I|-|N(I)|=D\operatorname{cost}(I).
+\]
+The set $I'$ is independent and smaller than $I$, and the induction hypothesis gives a $2$-packing $J$ with $\operatorname{cost}(J)\le\operatorname{cost}(I')\le\operatorname{cost}(I)$.
+\end{proof}
+
+\begin{theorem}\label{thm:regular}
+Let $G$ be a $D$-regular graph with $n$ vertices.
+\begin{enumerate}
+\item The minimum weight of an edge dominating set of $H_M(G)$ is $(n-\rho)/D$, which is at least $n/(D+1)$.
+\item For every $2$-packing $J$ and every $c\ge1$ with $\rho\le c|J|$, the set $F(J)$ is an edge dominating set of weight at most $\frac{D+1-1/c}{D}$ times the minimum.
+\item If $J$ is a maximal $2$-packing, then $F(J)$ is an edge dominating set of weight at most $\frac{D(D+1)}{D^2+1}$ times the minimum.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $F$ be an edge dominating set without borders. Theorem~\ref{thm:lower} gives an independent set $I$ with $\operatorname{cost}(I)\le w(F)$, and Lemma~\ref{lem:cost-regular} gives a $2$-packing $J$ with $\operatorname{cost}(J)\le\operatorname{cost}(I)$ and $D\operatorname{cost}(J)=n-|J|\ge n-\rho$, so $w(F)\ge(n-\rho)/D$. The set $F_0$ is an edge dominating set without borders, so $w(F_0)\ge(n-\rho)/D$; if $F$ contains a border, then $w(F)\ge M>w(F_0)\ge(n-\rho)/D$ by Theorem~\ref{thm:basic}(2). For the upper bound let $|J|=\rho$; Theorem~\ref{thm:upper} gives an edge dominating set without borders of weight at most $\operatorname{cost}(J)=(n-\rho)/D$. Finally $(D+1)\rho\le n$ by Lemma~\ref{lem:cost-regular}, so $(n-\rho)/D\ge n/(D+1)$ because $(D+1)(n-\rho)-Dn=n-(D+1)\rho\ge0$.
+
+(2) By Theorem~\ref{thm:upper} and Lemma~\ref{lem:cost-regular}, $F(J)$ has weight at most $\operatorname{cost}(J)=(n-|J|)/D\le(n-a\rho)/D$ with $a=1/c\le1$, and
+\[
+\frac{D+1-a}{D}\cdot\frac{n-\rho}{D}-\frac{n-a\rho}{D}=\frac{(1-a)\bigl(n-(D+1)\rho\bigr)}{D^2}\ge0,
+\]
+so (1) gives the ratio.
+
+(3) A vertex outside a maximal $2$-packing $J$ is at distance at most two from a vertex of $J$, and at most $1+D+D(D-1)=D^2+1$ vertices are at distance at most two from a given vertex, so $n\le(D^2+1)|J|$. Hence $w(F(J))\le(n-|J|)/D\le\frac{D}{D^2+1}n$, and by (1) the minimum weight is at least $\frac{n}{D+1}$, which gives the ratio $\frac{D(D+1)}{D^2+1}$.
+\end{proof}
+
+
+\section{Induced matchings of regular graphs}\label{sec:induced}
+Let $d\ge2$ and let $G$ be a $d$-regular graph, and let $E$ be its set of edges. Two different edges are \emph{touching} if they have a common endpoint. A set $J\subseteq E$ is an \emph{induced matching} if for all different $e,f\in J$ the edges $e$ and $f$ are not touching and no edge $g$ of $G$ touches both $e$ and $f$; it is \emph{maximal} if no edge can be added to it, and $\operatorname{mim}(G)$ is the largest size of an induced matching. The \emph{line graph} $L(G)$ has the vertex set $E$, and two vertices are adjacent if the corresponding edges are touching; each of its edges is written once, in the order given by a fixed numbering of $E$.
+
+\begin{lemma}\label{lem:line}
+Let $G$ be a $d$-regular graph with $d\ge2$. Then $L(G)$ is $(2d-2)$-regular, the $2$-packings of $L(G)$ are exactly the induced matchings of $G$, the maximal $2$-packings of $L(G)$ are exactly the maximal induced matchings of $G$, and $\rho(L(G))=\operatorname{mim}(G)$.
+\end{lemma}
+
+\begin{proof}
+Let $e=a-b$ be an edge. The edges touching $e$ are the edges at $a$ and at $b$ other than $e$. There are $d$ edges at $a$ and $d$ at $b$, and the only edge at both $a$ and $b$ is $e$, because $G$ has no loops and no two written edges on the pair $\{a,b\}$. So $e$ is touched by $d+d-1-1=2d-2$ edges, and $L(G)$ has no loops and no two written edges on the same pair of vertices. For different edges $e,f$ the closed neighborhoods of $e$ and $f$ in $L(G)$ are disjoint if and only if $e$ does not touch $f$ and no edge touches both $e$ and $f$: a common element of the two closed neighborhoods is $e$ (which then touches $f$), $f$ (which then touches $e$), or an edge touching both. This gives the statements on $2$-packings, maximal $2$-packings and $\rho$.
+\end{proof}
+
+\begin{theorem}\label{thm:induced}
+Let $G$ be a $d$-regular graph with $d\ge2$ and edge set $E$, let $D=2d-2$, and apply Theorem~\ref{thm:regular} to $L(G)$, and let $M\ge0$ with $w(F_0)<M$ for the triangle graph $H_M(L(G))$.
+\begin{enumerate}
+\item The minimum weight of an edge dominating set of $H_M(L(G))$ is $(|E|-\operatorname{mim}(G))/D$, which is at least $|E|/(D+1)$.
+\item For every induced matching $J$ and every $c\ge1$ with $\operatorname{mim}(G)\le c|J|$, the set $F(J)$ is an edge dominating set of weight at most $\frac{D+1-1/c}{D}$ times the minimum.
+\item If $J$ is a maximal induced matching, then $F(J)$ is an edge dominating set of weight at most $\frac{D(D+1)}{D^2+1}$ times the minimum.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:line} the graph $L(G)$ is $D$-regular, it has $|E|$ vertices, and $\rho(L(G))=\operatorname{mim}(G)$; the $2$-packings and the maximal $2$-packings of $L(G)$ are the induced matchings and the maximal induced matchings of $G$. Theorem~\ref{thm:regular} applied to $L(G)$ gives the three statements.
+\end{proof}
+
+\section{Guarantees and hypotheses}\label{sec:hyp}
+Let $\mathrm{UGC}$ be the Unique Games Conjecture~\cite{Khot2002}, for which a proof was released by OpenAI~\cite{OpenAI2026UGC}, and let $\mathrm{P}=\mathrm{NP}$ be the statement that P equals NP. For a real number $r\ge1$, a \emph{polynomial-time $r$-approximation of MIM on $d$-regular graphs} is a polynomial-time algorithm that, given a $d$-regular graph $G$, outputs an induced matching of $G$ of size at least $\operatorname{mim}(G)/r$.
+
+\begin{definition}\label{def:guarantee}
+Let $d\ge2$, let $D=2d-2$ and let $\rho$ be a rational number. The number $\rho$ is a \emph{guarantee for $d$} if the following hold for every $d$-regular graph $G$ with edge set $E$, every $M\ge0$ with $w(F_0)<M$ for the triangle graph $H_M(L(G))$ and every maximal induced matching $J$ of $G$.
+\begin{enumerate}
+\item $H_M(L(G))$ has an edge dominating set without borders of weight at most $(|E|-|J|)/D$.
+\item $(|E|-|J|)/D\le\rho\,w(F')$ for every edge dominating set $F'$ of $H_M(L(G))$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}\label{prop:guarantee}
+For every $d\ge2$ and $D=2d-2$, the number $\frac{D(D+1)}{D^2+1}$ is a guarantee for $d$.
+\end{proposition}
+
+\begin{proof}
+Let $G$, $E$, $M$ and $J$ be as in Definition~\ref{def:guarantee} and let $n=|E|$. By Lemma~\ref{lem:line}, $L(G)$ is $D$-regular with $n$ vertices and $J$ is a maximal $2$-packing of $L(G)$. By Lemma~\ref{lem:cost-regular}, $J$ is independent and $D\operatorname{cost}(J)=n-|J|$, so $F(J)$ is an edge dominating set without borders with $w(F(J))\le\operatorname{cost}(J)=(n-|J|)/D$ by Theorem~\ref{thm:upper}. This is (1). By the proof of Theorem~\ref{thm:regular}(3), $n\le(D^2+1)|J|$, so
+\[
+\frac{n-|J|}D\le\frac D{D^2+1}\,n=\frac{D(D+1)}{D^2+1}\cdot\frac n{D+1},
+\]
+and $w(F')\ge n/(D+1)$ for every edge dominating set $F'$ of $H_M(L(G))$ by Theorem~\ref{thm:regular}(1). This is (2).
+\end{proof}
+
+\begin{hypothesis}[UG-hardness of MIM]\label{hyp:hard}
+If $\mathrm{UGC}$ holds, there are $c_0>0$ and $d_1$ such that for every $d\ge d_1$ and every real number $r$ with $1\le r\le c_0\,d/\log^2d$, the existence of a polynomial-time $r$-approximation of MIM on $d$-regular graphs implies $\mathrm{P}=\mathrm{NP}$.
+\end{hypothesis}
+
+\begin{hypothesis}[Transfer]\label{hyp:transfer}
+For every $d\ge2$ and every rational number $\rho$ that is a guarantee for $d$, there is a polynomial-time $\rho$-approximation of MIM on $d$-regular graphs.
+\end{hypothesis}
+
+\section{Main theorem}\label{sec:mainthm}
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $c>0$. There is $d_0$ such that for every $d\ge\max(d_0,2)$, with $D=2d-2$, the following hold.
+\begin{enumerate}
+\item $\dfrac{D(D+1)}{D^2+1}\le2$ and $\dfrac{D(D+1)}{D^2+1}\le c\,\dfrac{D}{\log^2D}$.
+\item Let $G$ be a $d$-regular graph with edge set $E$, and let $M\ge0$ with $w(F_0)<M$ for the triangle graph $H_M(L(G))$ of its line graph.
+\begin{enumerate}
+\item Every edge dominating set of $H_M(L(G))$ has weight at least $(|E|-\operatorname{mim}(G))/D$, and some edge dominating set has weight at most $(|E|-\operatorname{mim}(G))/D$; so the minimum weight is $(|E|-\operatorname{mim}(G))/D$.
+\item For every maximal induced matching $J$ of $G$, the set $F(J)$ is an edge dominating set without borders, and $w(F(J))\le\frac{D(D+1)}{D^2+1}\,w(F')$ for every edge dominating set $F'$ of $H_M(L(G))$, that is, $F(J)$ weighs at most $\frac{D(D+1)}{D^2+1}$ times the minimum.
+\end{enumerate}
+\end{enumerate}
+Moreover, the following holds.
+\begin{enumerate}
+\item[(3)] If $\mathrm{UGC}$ holds and Hypotheses~\ref{hyp:hard} and~\ref{hyp:transfer} hold, then $\mathrm{P}=\mathrm{NP}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The inequality $D^2+D\le2D^2+2$ is $D^2-D+2\ge0$. Since $\log^2D=o(D)$, there is $d_0\ge2$ with $\log^2D\le\frac c2D$ for all $D\ge d_0$; as $D=2d-2\ge d\ge d_0$, we get $c\,D/\log^2D\ge2\ge D(D+1)/(D^2+1)$. (2) is Theorem~\ref{thm:induced}(1) and~(3), which hold for every $d\ge2$.
+
+(3) Let $c_0>0$ and $d_1$ be given by Hypothesis~\ref{hyp:hard}, which applies since $\mathrm{UGC}$ holds. Since $\log^2d=o(d)$, there is $d_2$ with $c_0\,d/\log^2d\ge2$ for every $d\ge d_2$. Let $d=\max(d_1,d_2,2)$, $D=2d-2$ and $\rho=\frac{D(D+1)}{D^2+1}$. By Proposition~\ref{prop:guarantee}, $\rho$ is a guarantee for $d$, so Hypothesis~\ref{hyp:transfer} gives a polynomial-time $\rho$-approximation of MIM on $d$-regular graphs. Since $D\ge1$ we have $\rho\ge1$, and $\rho\le2\le c_0\,d/\log^2d$ by the proof of (1); as $d\ge d_1$, Hypothesis~\ref{hyp:hard} gives $\mathrm{P}=\mathrm{NP}$.
+\end{proof}
+
+\begin{corollary}\label{cor:decision}
+Let $G$ be a $d$-regular graph with $d\ge2$ and edge set $E$, let $D=2d-2$, let $M\ge0$ with $w(F_0)<M$, and let $k$ be a rational number. Then $\operatorname{mim}(G)\ge k$ if and only if $H_M(L(G))$ has an edge dominating set of weight at most $(|E|-k)/D$.
+\end{corollary}
+
+\begin{proof}
+If $\operatorname{mim}(G)\ge k$, Theorem~\ref{thm:main}(2)(a) gives an edge dominating set of weight at most $(|E|-\operatorname{mim}(G))/D\le(|E|-k)/D$. Conversely, an edge dominating set of weight at most $(|E|-k)/D$ has weight at least $(|E|-\operatorname{mim}(G))/D$ by Theorem~\ref{thm:main}(2)(a), so $\operatorname{mim}(G)\ge k$.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+The Lean~4 project \texttt{Maryam} formalizes Theorems~\ref{thm:char}, \ref{thm:basic}, \ref{thm:lower}, \ref{thm:upper}, \ref{thm:pay}, \ref{thm:regular} and~\ref{thm:induced}, Lemma~\ref{lem:line}, Proposition~\ref{prop:guarantee} and the main Theorem~\ref{thm:main}~\cite{Vega2026Maryam}. The module \texttt{Semantics} defines the edges of the graph, the degree, the triangle graph with its edges and weights, the endpoints of an edge, the edge dominating sets and the set of endpoints of a set of edges. The module \texttt{Reduction} proves Theorem~\ref{thm:char}, the module \texttt{Cost} proves Theorems~\ref{thm:basic}, \ref{thm:lower}, \ref{thm:upper} and~\ref{thm:pay}, the module \texttt{Packing} defines neighborhoods, $2$-packings, maximal $2$-packings and $\rho$, the module \texttt{Regular} proves Lemma~\ref{lem:cost-regular} and Theorem~\ref{thm:regular}, the module \texttt{LineGraph} defines touching edges, induced matchings, $\operatorname{mim}$ and the line graph and proves Lemma~\ref{lem:line} and Theorem~\ref{thm:induced}, and the module \texttt{Main} defines the guarantees (Definition~\ref{def:guarantee}) as \texttt{EDSGuarantee} and Hypotheses~\ref{hyp:hard} and~\ref{hyp:transfer} as \texttt{MIMHardness} and \texttt{EDSTransfer}, proves Proposition~\ref{prop:guarantee} and proves Theorem~\ref{thm:main} as \texttt{Maryam.main\_theorem}. In the Lean statement, $\mathrm{UGC}$ and $\mathrm{P}=\mathrm{NP}$ are arbitrary propositions, and the existence of a polynomial-time $r$-approximation of MIM on $d$-regular graphs is an arbitrary predicate \texttt{Approx} on pairs $(d,r)$; running times are not modelled. The structure \texttt{Regular} states that the graph has no loops, no two written edges on the same pair of vertices, and all degrees equal to $d>0$. Corollary~\ref{cor:decision} follows from the first part of \texttt{Maryam.main\_theorem} and is not stated separately in Lean. The modules contain no \texttt{sorry}.
+
+\begin{center}
+\small
+\begin{tabular}{lp{0.68\textwidth}}
+Paper & Lean declaration \\
+\hline
+Theorem~\ref{thm:char} & \texttt{Maryam.reduction\_spec} \\
+Theorem~\ref{thm:basic}(1) & \texttt{Maryam.F0\_isEDS} \\
+Theorem~\ref{thm:basic}(2) & \texttt{Maryam.border\_weight} \\
+Theorem~\ref{thm:basic}(3) & \texttt{Maryam.optimum\_borderless} \\
+Theorem~\ref{thm:lower} & \texttt{Maryam.lower\_spec} \\
+Theorem~\ref{thm:upper} & \texttt{Maryam.upper\_spec} \\
+Theorem~\ref{thm:pay} & \texttt{Maryam.pay\_eq} \\
+Lemma~\ref{lem:cost-regular} & \texttt{Maryam.cost\_eq\_reg}, \texttt{Maryam.cost\_packing\_reg}, \texttt{Maryam.dp\_le\_reg}, \texttt{Maryam.exists\_packing\_le\_reg} \\
+Theorem~\ref{thm:regular} & \texttt{Maryam.regular\_main\_theorem} \\
+Lemma~\ref{lem:line} & \texttt{Maryam.lineRel\_regular}, \texttt{Maryam.packing\_iff}, \texttt{Maryam.maximal\_iff}, \texttt{Maryam.pack\_lineRel} \\
+Theorem~\ref{thm:induced} & \texttt{Maryam.induced\_matching\_main\_theorem} \\
+Definition~\ref{def:guarantee} & \texttt{Maryam.EDSGuarantee} \\
+Proposition~\ref{prop:guarantee} & \texttt{Maryam.eds\_guarantee} \\
+Hypothesis~\ref{hyp:hard} & \texttt{Maryam.MIMHardness} \\
+Hypothesis~\ref{hyp:transfer} & \texttt{Maryam.EDSTransfer} \\
+Theorem~\ref{thm:main}(1) & \texttt{Maryam.maximal\_ratio\_le\_two}, \texttt{Maryam.maximal\_ratio\_small} \\
+Theorem~\ref{thm:main}(3) & \texttt{Maryam.one\_le\_maximal\_ratio}, \texttt{Maryam.two\_le\_threshold} \\
+Theorem~\ref{thm:main} & \texttt{Maryam.main\_theorem} \\
+\end{tabular}
+\end{center}
+
+\texttt{Challenge.lean} contains the definitions and the proofs of all modules together with the public statement \texttt{Maryam.Public.main\_theorem}, and \texttt{Solution.lean} proves the same statement from the modules.
+
+\section{Conclusions}\label{sec:concl}
+The paper characterizes the edge dominating sets of the triangle graph $H_M(G)$ by three conditions on their endpoints, and bounds their weight from below and from above by the cost of independent sets of $G$. For $D$-regular graphs the minimum weight is $(n-\rho)/D$. For a $d$-regular graph $G$ with $D=2d-2$, the minimum weight for the line graph is $(|E|-\operatorname{mim}(G))/D$, a maximal induced matching gives an edge dominating set within the factor $\frac{D(D+1)}{D^2+1}$ of the minimum, and for every $c>0$ and all sufficiently large $d$ this factor is at most $2$ and at most $c\,D/\log^2D$. If the Unique Games Conjecture holds and Hypotheses~\ref{hyp:hard} and~\ref{hyp:transfer} hold, then $\mathrm{P}=\mathrm{NP}$. All the results are proved in Lean~4.
+
+\subsection*{AI Provenance}
+The author would like to thank Royce Ortiz for his support, which made it possible for the author to have access to the AI tool used in this work. The author used Claude Sonnet 5.5 to assist in deriving the proofs, in writing the Lean 4 formalization, and in preparing this manuscript. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication.
+
+\bibliographystyle{plain}
+\bibliography{biblio}
+
+\end{document}
