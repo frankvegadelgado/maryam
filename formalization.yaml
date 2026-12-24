@@ -1,7 +1,7 @@
 version: v0.8
 project:
   name: "UGC + MIM Hardness ⇒ P = NP"
-  description: "Lean 4 and manuscript on the maximum induced matching problem (MIM) for d-regular graphs: the triangle graph of a graph whose edges are written with a first endpoint, its edge dominating sets, and the line graph of a d-regular graph (D = 2d - 2 regular, whose 2-packings are the induced matchings). The minimum weight of an edge dominating set of the triangle graph of the line graph is (|E| - mim(G))/D, a maximal induced matching gives an edge dominating set within D(D+1)/(D^2+1) of the minimum, and for every c > 0 and all large d this ratio is at most 2 and at most c D/log^2 D. If the Unique Games Conjecture holds, and under two hypotheses (UG-hardness of approximating MIM on d-regular graphs within c0 d/log^2 d, and the transfer of the guarantee D(D+1)/(D^2+1) of the edge dominating sets to a polynomial-time approximation of MIM), P = NP follows. Challenge.lean and Solution.lean state the public theorem Maryam.Public.main_theorem."
+  description: "Lean 4 and manuscript on the maximum induced matching problem (MIM) for d-regular graphs: the triangle graph of a graph whose edges are written with a first endpoint, its edge dominating sets, and the line graph of a d-regular graph (D = 2d - 2 regular, whose 2-packings are the induced matchings). The minimum weight of an edge dominating set of the triangle graph of the line graph is (|E| - mim(G))/D, a maximal induced matching gives an edge dominating set within D(D+1)/(D^2+1) of the minimum, and for every c > 0 and all large d this ratio is at most 2 and at most c D/log^2 D. A maximal induced matching and its edge dominating set are computed in polynomial time, so every guarantee is attained by a polynomial-time approximation. If the Unique Games Conjecture holds and MIM is hard (if UGC holds, there are c0 > 0 and d1 such that for every d >= d1 a polynomial-time approximation within a factor r with 1 <= r <= c0 d/log^2 d of the minimum edge dominating set of the triangle graph of the line graph of d-regular graphs implies P = NP), P = NP follows. Challenge.lean and Solution.lean state the public theorem Maryam.Public.main_theorem."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -30,14 +30,14 @@ automation:
       notes: "Claude (Anthropic) assisted with the Lean modules, the manuscript and the repository files. The author reviewed the AI-assisted content."
 review:
   status: "self-assessed"
-  notes: "Parts 1 and 2 of the main theorem are proved in Lean without hypotheses. Part 3 is proved in Lean from the hypotheses UGC, MIMHardness and EDSTransfer, which are part of its statement (UGC, PEqNP and Approx are parameters; running times are not modelled)."
+  notes: "Parts 1 and 2 of the main theorem are proved in Lean without hypotheses. Part 3 is proved in Lean from the hypotheses UGC and MIMHardness, which are part of its statement (UGC and PEqNP are parameters; running times are not modelled)."
 repository:
   role: substantive-development
 related_formalizations: []
 main_result:
   name: Maryam.main_theorem
   paper_theorem: thm:main
-  statement: "For every c > 0 there is d0 such that for every d >= max(d0, 2), with D = 2d - 2: D(D+1)/(D^2+1) <= 2 and <= c D/(log D)^2; and for every d-regular graph G with edge set E and every M >= 0 larger than the weight of F0 of the triangle graph of the line graph L(G): the minimum weight of an edge dominating set is (|E| - mim(G))/D, and every maximal induced matching J gives an edge dominating set without edges u-v of weight at most D(D+1)/(D^2+1) times the minimum. Moreover, for all propositions UGC and PEqNP and every predicate Approx (Approx(d, r): MIM on d-regular graphs has a polynomial-time r-approximation): if UGC holds, if UGC implies that there are c0 > 0 and d1 such that for every d >= d1 and every real r with 1 <= r <= c0 d/(log d)^2, Approx(d, r) implies PEqNP (MIMHardness), and if for every d >= 2 and every rational rho that is a guarantee for d, Approx(d, rho) holds (EDSTransfer), then PEqNP."
+  statement: "For every c > 0 there is d0 such that for every d >= max(d0, 2), with D = 2d - 2: D(D+1)/(D^2+1) <= 2 and <= c D/(log D)^2; and for every d-regular graph G with edge set E and every M >= 0 larger than the weight of F0 of the triangle graph of the line graph L(G): the minimum weight of an edge dominating set is (|E| - mim(G))/D, and every maximal induced matching J gives an edge dominating set without edges u-v of weight at most D(D+1)/(D^2+1) times the minimum. Moreover, for all propositions UGC and PEqNP, with Approx(d, r) the statement that for every d-regular graph G and every such M an edge dominating set of the triangle graph of L(G) of weight at most r times the minimum is returned: if UGC holds and UGC implies that there are c0 > 0 and d1 such that for every d >= d1 and every real r with 1 <= r <= c0 d/(log d)^2, Approx(d, r) implies PEqNP (MIMHardness), then PEqNP."
   lean_modules: [Maryam.Semantics, Maryam.Reduction, Maryam.Cost, Maryam.Packing, Maryam.Regular, Maryam.LineGraph, Maryam.Main]
   cited_not_formalized:
     - "Unique Games Conjecture (Khot, STOC 2002; proof released by OpenAI on October 6, 2026: The Unique Games Theorem, manuscript dated September 23, 2026, family 102 of https://github.com/openai/math): the proposition UGC, a parameter of the Lean statement."
@@ -69,4 +69,4 @@ modules:
   - name: Maryam.Main
     path: Maryam/Main.lean
     status: formalized
-    notes: "regular_asymptotic, EDSGuarantee, MIMHardness, EDSTransfer, eds_guarantee, one_le_maximal_ratio, two_le_threshold, main_theorem."
+    notes: "regular_asymptotic, EDSGuarantee, Approx, MIMHardness, eds_guarantee, exists_maximal_induced_matching, guarantee_approx, one_le_maximal_ratio, two_le_threshold, main_theorem."

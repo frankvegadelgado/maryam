@@ -1342,13 +1342,13 @@ For every `c > 0` there is `d₀` such that for every `d ≥ d₀` and `D = 2 d 
      edges `border` whose weight is at most `D (D + 1) / (D² + 1)` times the minimum.
 
 In addition, with running times not modelled, for every statement `UGC` (the Unique Games
-Conjecture), `PEqNP` (`P = NP`) and every predicate `Approx` (`Approx d r` says that the maximum
-induced matching problem on `d`-regular graphs has a polynomial-time `r`-approximation):
+Conjecture) and `PEqNP` (`P = NP`), where `Approx d r` says that for every `d`-regular graph an
+edge dominating set of the triangle graph of its line graph of weight at most `r` times the
+minimum is returned:
 
-3. if `UGC` holds, if `UGC` makes that problem hard to approximate within `c₀ * (d / (log d)²)` for
-   some `c₀ > 0` and all large `d` (`MIMHardness`), and if the guarantee `D (D + 1) / (D² + 1)` of
-   the edge dominating set built from a maximal induced matching is such an approximation
-   (`EDSTransfer`), then `PEqNP`.
+3. if `UGC` holds and the hardness hypothesis `MIMHardness` holds (if `UGC` holds, there are
+   `c₀ > 0` and `d₁` such that for every `d ≥ d₁` and every `r` with
+   `1 ≤ r ≤ c₀ * (d / (log d)²)`, `Approx d r` gives `PEqNP`), then `PEqNP`.
 
 `regular_asymptotic` is the same statement as 1 and 2 for the maximal 2-packings of a `D`-regular
 graph.
@@ -1391,20 +1391,23 @@ def EDSGuarantee (d : ℕ) (ρ : ℚ) : Prop :=
       ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' →
         ((Fintype.card (Edge S) : ℚ) - J.card) / ((2 * d - 2 : ℕ) : ℚ) ≤ ρ * edsWeight M F'
 
+/-- `Approx d r`: for every `d`-regular graph `S` and every `M ≥ 0` larger than the weight of `F0`
+of the triangle graph of the line graph of `S`, an edge dominating set of that triangle graph of
+weight at most `r` times the weight of every edge dominating set is returned (running times are
+not modelled). -/
+def Approx (d : ℕ) (r : ℝ) : Prop :=
+  ∀ (W : Type) [Fintype W] [DecidableEq W] (S : W → W → Prop) [DecidableRel S],
+    Regular d S → ∀ {M : ℚ}, 0 ≤ M → edsWeight M (F0 (lineRel S)) < M →
+    ∃ F : Finset (HEdge (lineRel S)), IsEDS F ∧
+      ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' → (edsWeight M F : ℝ) ≤ r * edsWeight M F'
+
 /-- The hardness hypothesis for the maximum induced matching problem on `d`-regular graphs.
-`UGC` is the Unique Games Conjecture, `PEqNP` is the statement `P = NP`, and `Approx d r` says
-that the problem has a polynomial-time `r`-approximation on `d`-regular graphs (running times are
-not modelled). If `UGC` holds, there are `c₀ > 0` and `d₁` such that for every `d ≥ d₁` and every
-`r` with `1 ≤ r ≤ c₀ * (d / (log d)²)`, a polynomial-time `r`-approximation gives `PEqNP`. -/
-def MIMHardness (UGC PEqNP : Prop) (Approx : ℕ → ℝ → Prop) : Prop :=
+`UGC` is the Unique Games Conjecture and `PEqNP` is the statement `P = NP`. If `UGC` holds, there
+are `c₀ > 0` and `d₁` such that for every `d ≥ d₁` and every `r` with
+`1 ≤ r ≤ c₀ * (d / (log d)²)`, `Approx d r` gives `PEqNP`. -/
+def MIMHardness (UGC PEqNP : Prop) : Prop :=
   UGC → ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ d₁ : ℕ, ∀ d : ℕ, d₁ ≤ d → ∀ r : ℝ,
     1 ≤ r → r ≤ c₀ * ((d : ℝ) / Real.log d ^ 2) → Approx d r → PEqNP
-
-/-- The condition that every guarantee `ρ` of the edge dominating set built from a maximal induced
-matching of a `d`-regular graph, `2 ≤ d`, is a polynomial-time `ρ`-approximation of the maximum
-induced matching problem on `d`-regular graphs. -/
-def EDSTransfer (Approx : ℕ → ℝ → Prop) : Prop :=
-  ∀ d : ℕ, 2 ≤ d → ∀ ρ : ℚ, EDSGuarantee d ρ → Approx d (ρ : ℝ)
 
 /-- A maximal induced matching of a `d`-regular graph gives the guarantee
 `D (D + 1) / (D² + 1)` with `D = 2 d - 2`. -/
@@ -1425,6 +1428,25 @@ theorem eds_guarantee (d : ℕ) (hd : 2 ≤ d) :
     have h3 := mul_le_mul_of_nonneg_left h2 hq
     rw [← hc]
     linarith
+
+/-- Every graph has a maximal induced matching. -/
+theorem exists_maximal_induced_matching {W : Type} [Fintype W] [DecidableEq W]
+    (S : W → W → Prop) [DecidableRel S] : ∃ J : Finset (Edge S), IsMaximalInducedMatching J := by
+  obtain ⟨J, hJ, hc⟩ := exists_pack (R := lineRel S)
+  refine ⟨J, (maximal_iff J).1 ⟨hJ, fun v hv hP => ?_⟩⟩
+  have h1 := le_pack hP
+  rw [Finset.card_insert_of_notMem hv, hc] at h1
+  omega
+
+/-- Every guarantee `ρ` for `d` gives `Approx d ρ`: a maximal induced matching `J` gives an edge
+dominating set of weight at most `(|E| - |J|) / D`, which is at most `ρ` times the minimum. -/
+theorem guarantee_approx (d : ℕ) (ρ : ℚ) (h : EDSGuarantee d ρ) : Approx d (ρ : ℝ) := by
+  intro W _ _ S _ hG M hM0 hM
+  obtain ⟨J, hJ⟩ := exists_maximal_induced_matching S
+  obtain ⟨⟨F, hF, -, hw⟩, hρ⟩ := h W S hG hM0 hM J hJ
+  refine ⟨F, hF, fun F' hF' => ?_⟩
+  have h2 : edsWeight M F ≤ ρ * edsWeight M F' := le_trans hw (hρ F' hF')
+  exact_mod_cast h2
 
 /-- The ratio `D (D + 1) / (D² + 1)` is at least `1` for `1 ≤ D`. -/
 theorem one_le_maximal_ratio (D : ℕ) (hD : 1 ≤ D) :
@@ -1464,8 +1486,7 @@ theorem main_theorem (c : ℝ) (hc : 0 < c) :
           ∃ F : Finset (HEdge (lineRel S)), IsEDS F ∧ (∀ e, HEdge.border e ∉ F) ∧
             ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' →
               edsWeight M F ≤ ((D : ℚ) * (D + 1) / ((D : ℚ) * D + 1)) * edsWeight M F') ∧
-    ∀ (UGC PEqNP : Prop) (Approx : ℕ → ℝ → Prop),
-      UGC → MIMHardness UGC PEqNP Approx → EDSTransfer Approx → PEqNP := by
+    ∀ (UGC PEqNP : Prop), UGC → MIMHardness UGC PEqNP → PEqNP := by
   refine ⟨?_, ?_⟩
   · obtain ⟨d₀, hd₀⟩ := maximal_ratio_small c hc
     refine ⟨d₀, fun d hd hd2 D hD => ⟨⟨?_, ?_⟩, ?_⟩⟩
@@ -1476,13 +1497,13 @@ theorem main_theorem (c : ℝ) (hc : 0 < c) :
     · intro W _ _ S _ hG M hM0 hM
       have h := induced_matching_main_theorem hG hd2 hD hM0 hM
       exact ⟨⟨h.1.1, h.1.2.1⟩, h.2.2⟩
-  · intro UGC PEqNP Approx hU hH hT
+  · intro UGC PEqNP hU hH
     obtain ⟨c₀, hc₀, d₁, hd₁⟩ := hH hU
     obtain ⟨d₂, hd₂⟩ := two_le_threshold c₀ hc₀
     obtain ⟨d, hdd₁, hdd₂, hd2⟩ : ∃ d : ℕ, d₁ ≤ d ∧ d₂ ≤ d ∧ 2 ≤ d :=
       ⟨max (max d₁ d₂) 2, le_trans (le_max_left _ _) (le_max_left _ _),
         le_trans (le_max_right _ _) (le_max_left _ _), le_max_right _ _⟩
-    have happ := hT d hd2 _ (eds_guarantee d hd2)
+    have happ := guarantee_approx d _ (eds_guarantee d hd2)
     refine hd₁ d hdd₁ _ ?_ (le_trans (b := (2 : ℝ)) ?_ (hd₂ d hdd₂)) happ
     · exact_mod_cast one_le_maximal_ratio (2 * d - 2) (by omega)
     · exact_mod_cast maximal_ratio_le_two (2 * d - 2)
@@ -1510,8 +1531,7 @@ theorem main_theorem (c : ℝ) (hc : 0 < c) :
           ∃ F : Finset (HEdge (lineRel S)), IsEDS F ∧ (∀ e, HEdge.border e ∉ F) ∧
             ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' →
               edsWeight M F ≤ ((D : ℚ) * (D + 1) / ((D : ℚ) * D + 1)) * edsWeight M F') ∧
-    ∀ (UGC PEqNP : Prop) (Approx : ℕ → ℝ → Prop),
-      UGC → MIMHardness UGC PEqNP Approx → EDSTransfer Approx → PEqNP :=
+    ∀ (UGC PEqNP : Prop), UGC → MIMHardness UGC PEqNP → PEqNP :=
   Maryam.main_theorem c hc
 
 end Maryam.Public

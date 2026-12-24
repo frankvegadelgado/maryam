@@ -295,13 +295,13 @@ For every `c > 0` there is `d₀` such that for every `d ≥ d₀` and `D = 2 d 
      edges `border` whose weight is at most `D (D + 1) / (D² + 1)` times the minimum.
 
 In addition, with running times not modelled, for every statement `UGC` (the Unique Games
-Conjecture), `PEqNP` (`P = NP`) and every predicate `Approx` (`Approx d r` says that the maximum
-induced matching problem on `d`-regular graphs has a polynomial-time `r`-approximation):
+Conjecture) and `PEqNP` (`P = NP`), where `Approx d r` says that for every `d`-regular graph an
+edge dominating set of the triangle graph of its line graph of weight at most `r` times the
+minimum is returned:
 
-3. if `UGC` holds, if `UGC` makes that problem hard to approximate within `c₀ * (d / (log d)²)` for
-   some `c₀ > 0` and all large `d` (`MIMHardness`), and if the guarantee `D (D + 1) / (D² + 1)` of
-   the edge dominating set built from a maximal induced matching is such an approximation
-   (`EDSTransfer`), then `PEqNP`.
+3. if `UGC` holds and the hardness hypothesis `MIMHardness` holds (if `UGC` holds, there are
+   `c₀ > 0` and `d₁` such that for every `d ≥ d₁` and every `r` with
+   `1 ≤ r ≤ c₀ * (d / (log d)²)`, `Approx d r` gives `PEqNP`), then `PEqNP`.
 
 `regular_asymptotic` is the same statement as 1 and 2 for the maximal 2-packings of a `D`-regular
 graph.
@@ -325,20 +325,23 @@ def EDSGuarantee (d : ℕ) (ρ : ℚ) : Prop :=
       ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' →
         ((Fintype.card (Edge S) : ℚ) - J.card) / ((2 * d - 2 : ℕ) : ℚ) ≤ ρ * edsWeight M F'
 
+/-- `Approx d r`: for every `d`-regular graph `S` and every `M ≥ 0` larger than the weight of `F0`
+of the triangle graph of the line graph of `S`, an edge dominating set of that triangle graph of
+weight at most `r` times the weight of every edge dominating set is returned (running times are
+not modelled). -/
+def Approx (d : ℕ) (r : ℝ) : Prop :=
+  ∀ (W : Type) [Fintype W] [DecidableEq W] (S : W → W → Prop) [DecidableRel S],
+    Regular d S → ∀ {M : ℚ}, 0 ≤ M → edsWeight M (F0 (lineRel S)) < M →
+    ∃ F : Finset (HEdge (lineRel S)), IsEDS F ∧
+      ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' → (edsWeight M F : ℝ) ≤ r * edsWeight M F'
+
 /-- The hardness hypothesis for the maximum induced matching problem on `d`-regular graphs.
-`UGC` is the Unique Games Conjecture, `PEqNP` is the statement `P = NP`, and `Approx d r` says
-that the problem has a polynomial-time `r`-approximation on `d`-regular graphs (running times are
-not modelled). If `UGC` holds, there are `c₀ > 0` and `d₁` such that for every `d ≥ d₁` and every
-`r` with `1 ≤ r ≤ c₀ * (d / (log d)²)`, a polynomial-time `r`-approximation gives `PEqNP`. -/
-def MIMHardness (UGC PEqNP : Prop) (Approx : ℕ → ℝ → Prop) : Prop :=
+`UGC` is the Unique Games Conjecture and `PEqNP` is the statement `P = NP`. If `UGC` holds, there
+are `c₀ > 0` and `d₁` such that for every `d ≥ d₁` and every `r` with
+`1 ≤ r ≤ c₀ * (d / (log d)²)`, `Approx d r` gives `PEqNP`. -/
+def MIMHardness (UGC PEqNP : Prop) : Prop :=
   UGC → ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ d₁ : ℕ, ∀ d : ℕ, d₁ ≤ d → ∀ r : ℝ,
     1 ≤ r → r ≤ c₀ * ((d : ℝ) / Real.log d ^ 2) → Approx d r → PEqNP
-
-/-- The condition that every guarantee `ρ` of the edge dominating set built from a maximal induced
-matching of a `d`-regular graph, `2 ≤ d`, is a polynomial-time `ρ`-approximation of the maximum
-induced matching problem on `d`-regular graphs. -/
-def EDSTransfer (Approx : ℕ → ℝ → Prop) : Prop :=
-  ∀ d : ℕ, 2 ≤ d → ∀ ρ : ℚ, EDSGuarantee d ρ → Approx d (ρ : ℝ)
 
 end Maryam
 

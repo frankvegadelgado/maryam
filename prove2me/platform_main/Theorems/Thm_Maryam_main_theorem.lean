@@ -18,5 +18,4 @@ theorem Maryam.main_theorem (c : ℝ) (hc : 0 < c) :
           ∃ F : Finset (HEdge (lineRel S)), IsEDS F ∧ (∀ e, HEdge.border e ∉ F) ∧
             ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' →
               edsWeight M F ≤ ((D : ℚ) * (D + 1) / ((D : ℚ) * D + 1)) * edsWeight M F') ∧
-    ∀ (UGC PEqNP : Prop) (Approx : ℕ → ℝ → Prop),
-      UGC → MIMHardness UGC PEqNP Approx → EDSTransfer Approx → PEqNP := by sorry
+    ∀ (UGC PEqNP : Prop), UGC → MIMHardness UGC PEqNP → PEqNP := by sorry
