@@ -26,6 +26,6 @@ run_cmd do
   unless bad.isEmpty do
     throwError "axiom check failed"
 
-#print axioms Maryam.main_theorem
-#print axioms Maryam.Public.main_theorem
+#print axioms Maryam.mim_hardness_theorem
+#print axioms Maryam.Public.mim_hardness_theorem
 

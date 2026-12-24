@@ -5,7 +5,7 @@ public import Maryam.LineGraph
 @[expose] public section
 
 /-!
-# The main theorem
+# Hardness of MIM on regular graphs: the main theorem
 
 For every `c > 0` there is `d₀` such that for every `d ≥ d₀` and `D = 2 d - 2`:
 
@@ -17,14 +17,18 @@ For every `c > 0` there is `d₀` such that for every `d ≥ d₀` and `D = 2 d 
    * for every maximal induced matching `J` of `G` there is an edge dominating set `F` without
      edges `border` whose weight is at most `D (D + 1) / (D² + 1)` times the minimum.
 
-In addition, with running times not modelled, for every statement `UGC` (the Unique Games
-Conjecture) and `PEqNP` (`P = NP`), where `Approx d r` says that for every `d`-regular graph an
-edge dominating set of the triangle graph of its line graph of weight at most `r` times the
-minimum is returned:
+In addition, with running times not modelled, let `PEqNP` be the statement `P = NP`, `RPEqNP` the
+statement `RP = NP`, `MIMApprox d r` the statement that the maximum induced matching problem on
+`d`-regular graphs has a polynomial-time `r`-approximation and `ISApprox k r` the statement that
+the maximum independent set problem on graphs of maximum degree at most `k` has a polynomial-time
+`r`-approximation. If `MIMApprox d r` gives `ISApprox k (2 r)` for `1 ≤ k` and `2 k + 1 ≤ d`
+(`ISReduction`), then:
 
-3. if `UGC` holds and the hardness hypothesis `MIMHardness` holds (if `UGC` holds, there are
-   `c₀ > 0` and `d₁` such that for every `d ≥ d₁` and every `r` with
-   `1 ≤ r ≤ c₀ * (d / (log d)²)`, `Approx d r` gives `PEqNP`), then `PEqNP`.
+3. if the theorem of Trevisan holds (`TrevisanHardness`), there are `C > 0` and `d₂` such that for
+   every `d ≥ d₂` and every `r` with `1 ≤ r ≤ d / 2 ^ (C * √(log d))`, `MIMApprox d r` gives
+   `PEqNP`; if the theorem of Bhangale and Khot holds (`BhangaleKhotHardness`), there are `c₀ > 0`
+   and `d₃` such that for every `d ≥ d₃` and every `r` with `1 ≤ r ≤ c₀ * (d / (log d)²)`,
+   `MIMApprox d r` gives `RPEqNP`.
 
 `regular_asymptotic` is the same statement as 1 and 2 for the maximal 2-packings of a `D`-regular
 graph.
@@ -67,23 +71,15 @@ def EDSGuarantee (d : ℕ) (ρ : ℚ) : Prop :=
       ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' →
         ((Fintype.card (Edge S) : ℚ) - J.card) / ((2 * d - 2 : ℕ) : ℚ) ≤ ρ * edsWeight M F'
 
-/-- `Approx d r`: for every `d`-regular graph `S` and every `M ≥ 0` larger than the weight of `F0`
+/-- `EDSApprox d r`: for every `d`-regular graph `S` and every `M ≥ 0` larger than the weight of `F0`
 of the triangle graph of the line graph of `S`, an edge dominating set of that triangle graph of
 weight at most `r` times the weight of every edge dominating set is returned (running times are
 not modelled). -/
-def Approx (d : ℕ) (r : ℝ) : Prop :=
+def EDSApprox (d : ℕ) (r : ℝ) : Prop :=
   ∀ (W : Type) [Fintype W] [DecidableEq W] (S : W → W → Prop) [DecidableRel S],
     Regular d S → ∀ {M : ℚ}, 0 ≤ M → edsWeight M (F0 (lineRel S)) < M →
     ∃ F : Finset (HEdge (lineRel S)), IsEDS F ∧
       ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' → (edsWeight M F : ℝ) ≤ r * edsWeight M F'
-
-/-- The hardness hypothesis for the maximum induced matching problem on `d`-regular graphs.
-`UGC` is the Unique Games Conjecture and `PEqNP` is the statement `P = NP`. If `UGC` holds, there
-are `c₀ > 0` and `d₁` such that for every `d ≥ d₁` and every `r` with
-`1 ≤ r ≤ c₀ * (d / (log d)²)`, `Approx d r` gives `PEqNP`. -/
-def MIMHardness (UGC PEqNP : Prop) : Prop :=
-  UGC → ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ d₁ : ℕ, ∀ d : ℕ, d₁ ≤ d → ∀ r : ℝ,
-    1 ≤ r → r ≤ c₀ * ((d : ℝ) / Real.log d ^ 2) → Approx d r → PEqNP
 
 /-- A maximal induced matching of a `d`-regular graph gives the guarantee
 `D (D + 1) / (D² + 1)` with `D = 2 d - 2`. -/
@@ -114,9 +110,9 @@ theorem exists_maximal_induced_matching {W : Type} [Fintype W] [DecidableEq W]
   rw [Finset.card_insert_of_notMem hv, hc] at h1
   omega
 
-/-- Every guarantee `ρ` for `d` gives `Approx d ρ`: a maximal induced matching `J` gives an edge
+/-- Every guarantee `ρ` for `d` gives `EDSApprox d ρ`: a maximal induced matching `J` gives an edge
 dominating set of weight at most `(|E| - |J|) / D`, which is at most `ρ` times the minimum. -/
-theorem guarantee_approx (d : ℕ) (ρ : ℚ) (h : EDSGuarantee d ρ) : Approx d (ρ : ℝ) := by
+theorem guarantee_approx (d : ℕ) (ρ : ℚ) (h : EDSGuarantee d ρ) : EDSApprox d (ρ : ℝ) := by
   intro W _ _ S _ hG M hM0 hM
   obtain ⟨J, hJ⟩ := exists_maximal_induced_matching S
   obtain ⟨⟨F, hF, -, hw⟩, hρ⟩ := h W S hG hM0 hM J hJ
@@ -124,31 +120,122 @@ theorem guarantee_approx (d : ℕ) (ρ : ℚ) (h : EDSGuarantee d ρ) : Approx d
   have h2 : edsWeight M F ≤ ρ * edsWeight M F' := le_trans hw (hρ F' hF')
   exact_mod_cast h2
 
-/-- The ratio `D (D + 1) / (D² + 1)` is at least `1` for `1 ≤ D`. -/
-theorem one_le_maximal_ratio (D : ℕ) (hD : 1 ≤ D) :
-    (1 : ℚ) ≤ (D : ℚ) * (D + 1) / ((D : ℚ) * D + 1) := by
-  have hD' : (1 : ℚ) ≤ D := by exact_mod_cast hD
-  rw [le_div_iff₀ (by positivity)]
+/-- The reduction of the maximum independent set problem to the maximum induced matching problem:
+for `1 ≤ k`, `2 k + 1 ≤ d` and `1 ≤ r`, `MIMApprox d r` (a polynomial-time `r`-approximation of the
+maximum induced matching problem on `d`-regular graphs) gives `ISApprox k (2 r)` (a polynomial-time
+`2 r`-approximation of the maximum independent set problem on graphs of maximum degree at most
+`k`). Running times are not modelled. -/
+def ISReduction (MIMApprox ISApprox : ℕ → ℝ → Prop) : Prop :=
+  ∀ k d : ℕ, 1 ≤ k → 2 * k + 1 ≤ d → ∀ r : ℝ, 1 ≤ r → MIMApprox d r → ISApprox k (2 * r)
+
+/-- The theorem of Trevisan: there are `A > 0` and `k₀` such that for every `k ≥ k₀` and every `r`
+with `1 ≤ r ≤ k / 2 ^ (A * √(log k))`, a polynomial-time `r`-approximation of the maximum
+independent set problem on graphs of maximum degree at most `k` (`ISApprox k r`) gives `PEqNP`
+(`P = NP`). -/
+def TrevisanHardness (ISApprox : ℕ → ℝ → Prop) (PEqNP : Prop) : Prop :=
+  ∃ A : ℝ, 0 < A ∧ ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k → ∀ r : ℝ, 1 ≤ r →
+    r ≤ k / 2 ^ (A * Real.sqrt (Real.log k)) → ISApprox k r → PEqNP
+
+/-- The theorem of Bhangale and Khot, with the theorem of Ko: there are `a > 0` and `k₀` such that
+for every `k ≥ k₀` and every `r` with `1 ≤ r ≤ a * (k / (log k)²)`, a polynomial-time
+`r`-approximation of the maximum independent set problem on graphs of maximum degree at most `k`
+(`ISApprox k r`) gives `RPEqNP` (`RP = NP`). -/
+def BhangaleKhotHardness (ISApprox : ℕ → ℝ → Prop) (RPEqNP : Prop) : Prop :=
+  ∃ a : ℝ, 0 < a ∧ ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k → ∀ r : ℝ, 1 ≤ r →
+    r ≤ a * (k / Real.log k ^ 2) → ISApprox k r → RPEqNP
+
+/-- The range `1 ≤ r ≤ d / 2 ^ (C * √(log d))` with `C = A + 1`, from the theorem of Trevisan and
+the reduction with `k = (d - 1) / 2`. -/
+theorem mim_hardness_det {PEqNP : Prop} {MIMApprox ISApprox : ℕ → ℝ → Prop}
+    (hR : ISReduction MIMApprox ISApprox) (hT : TrevisanHardness ISApprox PEqNP) :
+    ∃ C : ℝ, 0 < C ∧ ∃ d₂ : ℕ, ∀ d : ℕ, d₂ ≤ d → ∀ r : ℝ, 1 ≤ r →
+      r ≤ d / 2 ^ (C * Real.sqrt (Real.log d)) → MIMApprox d r → PEqNP := by
+  obtain ⟨A, hA, k₀, hk₀⟩ := hT
+  refine ⟨A + 1, by linarith, max (2 * k₀ + 1) ⌈Real.exp 9⌉₊, ?_⟩
+  intro d hd r hr1 hr2 happ
+  have hd1 : 2 * k₀ + 1 ≤ d := le_trans (le_max_left _ _) hd
+  have hd2 : ⌈Real.exp 9⌉₊ ≤ d := le_trans (le_max_right _ _) hd
+  have hexp : Real.exp 9 ≤ (d : ℝ) := le_trans (Nat.le_ceil _) (by exact_mod_cast hd2)
+  have hd4 : 4 ≤ d := by
+    have h10 : (9 : ℝ) + 1 ≤ Real.exp 9 := Real.add_one_le_exp 9
+    have h4 : (4 : ℝ) ≤ d := by linarith
+    exact_mod_cast h4
+  set k := (d - 1) / 2 with hk
+  have hk1 : 1 ≤ k := by omega
+  have hkd : 2 * k + 1 ≤ d := by omega
+  have hkk : k₀ ≤ k := by omega
+  have hdk : d ≤ 4 * k := by omega
+  refine hk₀ k hkk (2 * r) (by linarith) ?_ (hR k d hk1 hkd r hr1 happ)
+  have hkpos : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hkdR : (k : ℝ) ≤ d := by exact_mod_cast (by omega : k ≤ d)
+  have hlog : Real.log k ≤ Real.log d := Real.log_le_log hkpos hkdR
+  have hsq : Real.sqrt (Real.log k) ≤ Real.sqrt (Real.log d) := Real.sqrt_le_sqrt hlog
+  have hlog9 : 9 ≤ Real.log d := by
+    have h := Real.log_le_log (Real.exp_pos 9) hexp
+    rwa [Real.log_exp] at h
+  have hs3 : (3 : ℝ) ≤ Real.sqrt (Real.log d) := by
+    have h3 : Real.sqrt 9 = 3 := by
+      rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    rw [← h3]
+    exact Real.sqrt_le_sqrt hlog9
+  have hP : 0 < (2 : ℝ) ^ (A * Real.sqrt (Real.log k)) := Real.rpow_pos_of_pos (by norm_num) _
+  have hQ : 0 < (2 : ℝ) ^ (A * Real.sqrt (Real.log d)) := Real.rpow_pos_of_pos (by norm_num) _
+  have hT0 : 0 < (2 : ℝ) ^ Real.sqrt (Real.log d) := Real.rpow_pos_of_pos (by norm_num) _
+  have hPQ : (2 : ℝ) ^ (A * Real.sqrt (Real.log k)) ≤ (2 : ℝ) ^ (A * Real.sqrt (Real.log d)) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (mul_le_mul_of_nonneg_left hsq hA.le)
+  have hT8 : (8 : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.log d) := by
+    have h := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hs3
+    have h8 : (2 : ℝ) ^ (3 : ℝ) = 8 := by
+      rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      norm_num
+    linarith
+  have hsplit : (2 : ℝ) ^ ((A + 1) * Real.sqrt (Real.log d)) =
+      (2 : ℝ) ^ (A * Real.sqrt (Real.log d)) * (2 : ℝ) ^ Real.sqrt (Real.log d) := by
+    rw [show (A + 1) * Real.sqrt (Real.log d) = A * Real.sqrt (Real.log d) +
+      Real.sqrt (Real.log d) by ring, Real.rpow_add (by norm_num)]
+  rw [hsplit, le_div_iff₀ (mul_pos hQ hT0)] at hr2
+  rw [le_div_iff₀ hP]
+  have hdk' : (d : ℝ) ≤ 4 * k := by exact_mod_cast hdk
+  have hr0 : 0 ≤ r := by linarith
+  have hrQ : 0 ≤ r * (2 : ℝ) ^ (A * Real.sqrt (Real.log d)) := mul_nonneg hr0 hQ.le
+  nlinarith [mul_le_mul_of_nonneg_left hT8 hrQ, mul_le_mul_of_nonneg_left hPQ hr0]
+
+/-- The range `1 ≤ r ≤ c₀ * (d / (log d)²)` with `c₀ = a / 6`, from the theorem of Bhangale and
+Khot and the reduction with `k = (d - 1) / 2`. -/
+theorem mim_hardness_rand {RPEqNP : Prop} {MIMApprox ISApprox : ℕ → ℝ → Prop}
+    (hR : ISReduction MIMApprox ISApprox) (hB : BhangaleKhotHardness ISApprox RPEqNP) :
+    ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ d₃ : ℕ, ∀ d : ℕ, d₃ ≤ d → ∀ r : ℝ, 1 ≤ r →
+      r ≤ c₀ * (d / Real.log d ^ 2) → MIMApprox d r → RPEqNP := by
+  obtain ⟨a, ha, k₀, hk₀⟩ := hB
+  refine ⟨a / 6, by positivity, max (2 * k₀ + 1) 6, ?_⟩
+  intro d hd r hr1 hr2 happ
+  have hd1 : 2 * k₀ + 1 ≤ d := le_trans (le_max_left _ _) hd
+  have hd6 : 6 ≤ d := le_trans (le_max_right _ _) hd
+  set k := (d - 1) / 2 with hk
+  have hk1 : 1 ≤ k := by omega
+  have hkd : 2 * k + 1 ≤ d := by omega
+  have hkk : k₀ ≤ k := by omega
+  have hdk : d ≤ 3 * k := by omega
+  refine hk₀ k hkk (2 * r) (by linarith) ?_ (hR k d hk1 hkd r hr1 happ)
+  have hkR : (1 : ℝ) < k := by exact_mod_cast (by omega : 1 < k)
+  have hkdR : (k : ℝ) ≤ d := by exact_mod_cast (by omega : k ≤ d)
+  have hlk : 0 < Real.log k := Real.log_pos hkR
+  have hlkd : Real.log k ≤ Real.log d := Real.log_le_log (by linarith) hkdR
+  have hLk : 0 < Real.log k ^ 2 := by positivity
+  have hL : 0 < Real.log d ^ 2 := by nlinarith
+  have hLL : Real.log k ^ 2 ≤ Real.log d ^ 2 := by nlinarith
+  have hdkR : (d : ℝ) ≤ 3 * k := by exact_mod_cast hdk
+  have hk0 : (0 : ℝ) ≤ k := by linarith
+  have e1 : (k : ℝ) / Real.log d ^ 2 ≤ k / Real.log k ^ 2 :=
+    div_le_div_of_nonneg_left hk0 hLk hLL
+  have hu : (d : ℝ) / Real.log d ^ 2 ≤ 3 * ((k : ℝ) / Real.log d ^ 2) := by
+    rw [div_le_iff₀ hL, mul_assoc, div_mul_cancel₀ _ hL.ne']
+    exact hdkR
+  have e2 := mul_le_mul_of_nonneg_left hu ha.le
+  have e3 := mul_le_mul_of_nonneg_left e1 ha.le
   nlinarith
 
-/-- For every `c > 0`, the number `2` is at most `c * (d / (log d)²)` for all sufficiently large
-`d`. -/
-theorem two_le_threshold (c : ℝ) (hc : 0 < c) :
-    ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → (2 : ℝ) ≤ c * ((d : ℝ) / Real.log d ^ 2) := by
-  have h := (Real.isLittleO_pow_log_id_atTop (n := 2)).def (half_pos hc)
-  have h2 : ∀ᶠ x : ℝ in Filter.atTop, 1 < x := Filter.eventually_gt_atTop 1
-  obtain ⟨d₀, hd₀⟩ := Filter.eventually_atTop.1
-    (tendsto_natCast_atTop_atTop.eventually (h.and h2))
-  refine ⟨d₀, fun d hd => ?_⟩
-  obtain ⟨hl, h1⟩ := hd₀ d hd
-  have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-  rw [Real.norm_of_nonneg (sq_nonneg _), id, Real.norm_of_nonneg hd0] at hl
-  have hlog : 0 < Real.log d := Real.log_pos h1
-  have hpos : 0 < Real.log d ^ 2 := by positivity
-  rw [← mul_div_assoc, le_div_iff₀ hpos]
-  nlinarith
-
-theorem main_theorem (c : ℝ) (hc : 0 < c) :
+theorem mim_hardness_theorem (c : ℝ) (hc : 0 < c) :
     (∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → 2 ≤ d → ∀ D : ℕ, D = 2 * d - 2 →
       ((D : ℝ) * (D + 1) / ((D : ℝ) * D + 1) ≤ 2 ∧
         (D : ℝ) * (D + 1) / ((D : ℝ) * D + 1) ≤ c * ((D : ℝ) / Real.log D ^ 2)) ∧
@@ -162,7 +249,14 @@ theorem main_theorem (c : ℝ) (hc : 0 < c) :
           ∃ F : Finset (HEdge (lineRel S)), IsEDS F ∧ (∀ e, HEdge.border e ∉ F) ∧
             ∀ F' : Finset (HEdge (lineRel S)), IsEDS F' →
               edsWeight M F ≤ ((D : ℚ) * (D + 1) / ((D : ℚ) * D + 1)) * edsWeight M F') ∧
-    ∀ (UGC PEqNP : Prop), UGC → MIMHardness UGC PEqNP → PEqNP := by
+    ∀ (PEqNP RPEqNP : Prop) (MIMApprox ISApprox : ℕ → ℝ → Prop),
+      ISReduction MIMApprox ISApprox →
+      (TrevisanHardness ISApprox PEqNP →
+        ∃ C : ℝ, 0 < C ∧ ∃ d₂ : ℕ, ∀ d : ℕ, d₂ ≤ d → ∀ r : ℝ, 1 ≤ r →
+          r ≤ d / 2 ^ (C * Real.sqrt (Real.log d)) → MIMApprox d r → PEqNP) ∧
+      (BhangaleKhotHardness ISApprox RPEqNP →
+        ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ d₃ : ℕ, ∀ d : ℕ, d₃ ≤ d → ∀ r : ℝ, 1 ≤ r →
+          r ≤ c₀ * (d / Real.log d ^ 2) → MIMApprox d r → RPEqNP) := by
   refine ⟨?_, ?_⟩
   · obtain ⟨d₀, hd₀⟩ := maximal_ratio_small c hc
     refine ⟨d₀, fun d hd hd2 D hD => ⟨⟨?_, ?_⟩, ?_⟩⟩
@@ -173,15 +267,7 @@ theorem main_theorem (c : ℝ) (hc : 0 < c) :
     · intro W _ _ S _ hG M hM0 hM
       have h := induced_matching_main_theorem hG hd2 hD hM0 hM
       exact ⟨⟨h.1.1, h.1.2.1⟩, h.2.2⟩
-  · intro UGC PEqNP hU hH
-    obtain ⟨c₀, hc₀, d₁, hd₁⟩ := hH hU
-    obtain ⟨d₂, hd₂⟩ := two_le_threshold c₀ hc₀
-    obtain ⟨d, hdd₁, hdd₂, hd2⟩ : ∃ d : ℕ, d₁ ≤ d ∧ d₂ ≤ d ∧ 2 ≤ d :=
-      ⟨max (max d₁ d₂) 2, le_trans (le_max_left _ _) (le_max_left _ _),
-        le_trans (le_max_right _ _) (le_max_left _ _), le_max_right _ _⟩
-    have happ := guarantee_approx d _ (eds_guarantee d hd2)
-    refine hd₁ d hdd₁ _ ?_ (le_trans (b := (2 : ℝ)) ?_ (hd₂ d hdd₂)) happ
-    · exact_mod_cast one_le_maximal_ratio (2 * d - 2) (by omega)
-    · exact_mod_cast maximal_ratio_le_two (2 * d - 2)
+  · intro PEqNP RPEqNP MIMApprox ISApprox hR
+    exact ⟨mim_hardness_det hR, mim_hardness_rand hR⟩
 
 end Maryam

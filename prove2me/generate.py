@@ -3,10 +3,10 @@
 Usage: [P2M_GOAL=<qualified theorem>] generate.py <repo_dir> <extract_dir> <out_dir>"""
 import json, sys, re, os, collections
 repo, ext, out = sys.argv[1:4]
-GOAL = os.environ.get('P2M_GOAL', 'Maryam.main_theorem')   # fully qualified goal theorem
+GOAL = os.environ.get('P2M_GOAL', 'Maryam.mim_hardness_theorem')   # fully qualified goal theorem
 GOAL_SHORT = GOAL.rsplit('.', 1)[1]
 GOAL_MODULE = GOAL.rsplit('.', 1)[0]
-DEF_NAME = os.environ.get('P2M_DEF', 'Maryam_Defs')   # definition bundle name
+DEF_NAME = os.environ.get('P2M_DEF', 'Maryam_Hardness_Defs')   # definition bundle name
 THM_NAME = GOAL
 THM_SLUG = THM_NAME.replace('.', '_')
 

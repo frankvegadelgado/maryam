@@ -1,4 +1,4 @@
-name: Theorem main_theorem (Prove2Me)
+name: Theorem mim_hardness_theorem (Prove2Me)
 
 on:
   workflow_dispatch:
@@ -11,23 +11,15 @@ on:
         description: 'Make the uploaded theorem public (permanent)'
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'prove2me/platform_main/Definitions/**'
-      - 'prove2me/platform_main/Theorems/**'
-      - 'prove2me/platform_main/Solutions/**'
-      - 'prove2me/platform_main/upload_goal.json'
-      - 'doc/**'
 
 permissions:
   contents: write
 
 env:
-  P2M_GOAL: Maryam.main_theorem
-  P2M_DEF: Maryam_Defs
-  SLUG: Maryam_main_theorem
-  OUT: prove2me/platform_main
+  P2M_GOAL: Maryam.mim_hardness_theorem
+  P2M_DEF: Maryam_Hardness_Defs
+  SLUG: Maryam_mim_hardness_theorem
+  OUT: prove2me/platform_hardness
 
 jobs:
   build-generate:
@@ -68,19 +60,19 @@ jobs:
       - name: Generate the platform tree
         run: python3 prove2me/generate.py . extract "$OUT" 2>&1 | tee generate.log
       - name: Build the generated definitions
-        working-directory: prove2me/platform_main
+        working-directory: prove2me/platform_hardness
         run: |
           lake update
           lake exe cache get
           lake build Definitions.Def_${P2M_DEF} 2>&1 | tee ../defs_class.log
       - name: Build the theorem stub (sorry warning expected)
-        working-directory: prove2me/platform_main
+        working-directory: prove2me/platform_hardness
         run: lake build Theorems.Thm_${SLUG} 2>&1 | tee ../thm_class.log
       - name: Build the solution
-        working-directory: prove2me/platform_main
+        working-directory: prove2me/platform_hardness
         run: lake build Solutions.Sol_${SLUG} 2>&1 | tee ../sol_class.log
       - name: Solution has no sorry and no own-target import
-        working-directory: prove2me/platform_main
+        working-directory: prove2me/platform_hardness
         run: |
           ! grep -n "sorry" Solutions/Sol_${SLUG}.lean
           ! grep -n "Thm_${SLUG}" Solutions/Sol_${SLUG}.lean
@@ -91,13 +83,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$OUT/Definitions" "$OUT/Theorems" "$OUT/Solutions" "$OUT/upload_goal.json"
           if ! git diff --cached --quiet; then
-            git commit -m "Generate Prove2Me platform tree for main_theorem [skip ci]"
+            git commit -m "Generate Prove2Me platform tree for mim_hardness_theorem [skip ci]"
             git push
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: thm-main-results
+          name: thm-hardness-results
           path: |
             build.log
             axioms.log
@@ -106,8 +98,8 @@ jobs:
             extract/
       - uses: actions/upload-artifact@v4
         with:
-          name: thm-main-platform
-          path: prove2me/platform_main
+          name: thm-hardness-platform
+          path: prove2me/platform_hardness
 
   upload:
     needs: build-generate
@@ -121,10 +113,10 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: thm-main-platform
-          path: prove2me/platform_main
+          name: thm-hardness-platform
+          path: prove2me/platform_hardness
       - name: Upload to Prove2.me (new definition bundle, theorem stub, solution)
         env:
           P2M_API_KEY: ${{ secrets.P2M_API_KEY }}
         run: |
-          python3 prove2me/upload.py --platform prove2me/platform_main --execute ${{ inputs.public && '--public' || '' }}
+          python3 prove2me/upload.py --platform prove2me/platform_hardness --execute ${{ inputs.public && '--public' || '' }}

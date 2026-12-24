@@ -10,21 +10,20 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\newtheorem{hypothesis}[theorem]{Hypothesis}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
-\title{UGC + MIM Hardness $\Rightarrow$ $\mathrm{P}=\mathrm{NP}$}
+\title{Hardness of MIM on Regular Graphs}
 \date{December 24, 2026}
 \subjclass[2020]{68W25, 05C69, 05C70, 68V15}
-\keywords{maximum induced matching; regular graphs; edge dominating set; 2-packing; Unique Games Conjecture; Lean 4}
+\keywords{maximum induced matching; regular graphs; edge dominating set; 2-packing; hardness of approximation; Lean 4}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-An induced matching of a graph is a set of edges that are pairwise not touching and not joined by an edge. For a graph in which every edge is written with a first endpoint, the triangle graph replaces every edge $uv$ by a triangle on $u$, $v$ and a new vertex $w_e$, with weights $1/\deg$ on the two new sides and a large weight $M$ on the original edge. We characterize the edge dominating sets of the triangle graph by three conditions on their endpoints and bound their weight by the cost of independent sets. For a $D$-regular graph with $n$ vertices the minimum weight of an edge dominating set of the triangle graph is $(n-\rho)/D$, where $\rho$ is the largest size of a $2$-packing. The line graph of a $d$-regular graph $G$ is $D$-regular with $D=2d-2$, and its $2$-packings are the induced matchings of $G$. Hence the minimum weight of an edge dominating set of the triangle graph of the line graph is $(|E|-\operatorname{mim}(G))/D$, where $\operatorname{mim}(G)$ is the largest size of an induced matching, and every maximal induced matching $J$ gives an edge dominating set $F(J)$ of weight at most $\frac{D(D+1)}{D^2+1}$ times the minimum. For every $c>0$ and all sufficiently large $d$ this ratio is at most $2$ and at most $c\,D/\log^2D$. A maximal induced matching $J$ and an edge dominating set of weight at most $(|E|-|J|)/D$ are computed in polynomial time. Moreover, $\mathrm{P}=\mathrm{NP}$ follows from the Unique Games Conjecture together with the hardness of MIM: there are $c_0>0$ and $d_1$ such that for every $d\ge d_1$ a polynomial-time algorithm that returns, for every $d$-regular graph $G$, an edge dominating set of the triangle graph of the line graph of $G$ of weight at most $r$ times the minimum, with $1\le r\le c_0\,d/\log^2d$, implies $\mathrm{P}=\mathrm{NP}$. The results are verified in Lean~4.
+An induced matching of a graph is a set of edges that are pairwise not touching and not joined by an edge. For a graph in which every edge is written with a first endpoint, the triangle graph replaces every edge $uv$ by a triangle on $u$, $v$ and a new vertex $w_e$, with weights $1/\deg$ on the two new sides and a large weight $M$ on the original edge. We characterize the edge dominating sets of the triangle graph by three conditions on their endpoints and bound their weight by the cost of independent sets. For a $D$-regular graph with $n$ vertices the minimum weight of an edge dominating set of the triangle graph is $(n-\rho)/D$, where $\rho$ is the largest size of a $2$-packing. The line graph of a $d$-regular graph $G$ is $D$-regular with $D=2d-2$, and its $2$-packings are the induced matchings of $G$. Hence the minimum weight of an edge dominating set of the triangle graph of the line graph is $(|E|-\operatorname{mim}(G))/D$, where $\operatorname{mim}(G)$ is the largest size of an induced matching, and every maximal induced matching $J$ gives an edge dominating set $F(J)$ of weight at most $\frac{D(D+1)}{D^2+1}$ times the minimum. For every $c>0$ and all sufficiently large $d$ this ratio is at most $2$ and at most $c\,D/\log^2D$. A maximal induced matching $J$ and an edge dominating set of weight at most $(|E|-|J|)/D$ are computed in polynomial time. Moreover, a reduction of the maximum independent set problem on graphs of maximum degree at most $k$ to MIM on $d$-regular graphs with $d\ge2k+1$ shows that there are $C>0$ and $d_2$ such that for every $d\ge d_2$ a polynomial-time approximation of MIM on $d$-regular graphs within a factor $r$ with $1\le r\le d/2^{C\sqrt{\log d}}$ implies $\mathrm{P}=\mathrm{NP}$, and that there are $c_0>0$ and $d_3$ such that for every $d\ge d_3$ such an approximation within a factor $r$ with $1\le r\le c_0\,d/\log^2d$ implies $\mathrm{RP}=\mathrm{NP}$. The combinatorial results and the derivation of these ranges are verified in Lean~4.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -37,7 +36,8 @@ A \emph{$2$-packing} of a graph is a set of vertices whose closed neighborhoods 
 \item The exact minimum weight $(n-\rho)/D$ for $D$-regular graphs, and the ratio $\frac{D(D+1)}{D^2+1}$ of the edge dominating set built from a maximal $2$-packing (Theorem~\ref{thm:regular}).
 \item For a $d$-regular graph $G$, the minimum weight $(|E|-\operatorname{mim}(G))/(2d-2)$ of an edge dominating set of the triangle graph of the line graph, and the same ratio for maximal induced matchings (Theorem~\ref{thm:induced}).
 \item The main theorem (Theorem~\ref{thm:main}): for every $c>0$ and all sufficiently large $d$, this ratio is at most $2$ and at most $c\,D/\log^2D$.
-\item A polynomial-time $\rho$-approximation of the minimum edge dominating set of the triangle graph of the line graph for every guarantee $\rho$ (Theorem~\ref{thm:approx}), and the implication $\mathrm{P}=\mathrm{NP}$ from the Unique Games Conjecture and Hypothesis~\ref{hyp:hard} (Theorem~\ref{thm:main}(3)).
+\item A polynomial-time $\rho$-approximation of the minimum weight of an edge dominating set of the triangle graph of the line graph for every guarantee $\rho$ (Theorem~\ref{thm:approx}).
+\item A reduction of the maximum independent set problem on graphs of maximum degree at most $k$ to MIM on $d$-regular graphs with $d\ge2k+1$ (Theorem~\ref{thm:reduction}), and the hardness of approximating MIM on $d$-regular graphs within $d/2^{C\sqrt{\log d}}$ unless $\mathrm{P}=\mathrm{NP}$ and within $c_0\,d/\log^2d$ unless $\mathrm{RP}=\mathrm{NP}$ (Theorem~\ref{thm:main}(3)).
 \item A Lean~4 formalization of all results (Section~\ref{sec:lean}).
 \end{enumerate}
 
@@ -46,7 +46,7 @@ A \emph{$2$-packing} of a graph is a set of vertices whose closed neighborhoods 
 
 \paragraph{Edge dominating sets.} The minimum edge dominating set problem is NP-hard, already on planar and on bipartite graphs of maximum degree $3$, and it is equivalent to the minimum maximal matching problem~\cite{YannakakisGavril1980}; every maximal matching is therefore a $2$-approximation. A $2$-approximation also exists for the weighted problem~\cite{FujitoNagamochi2002}. Approximating the problem within a factor smaller than $7/6$ is NP-hard~\cite{ChlebikChlebikova2006}.
 
-\paragraph{Unique Games Conjecture.} The Unique Games Conjecture (UGC) was formulated by Khot~\cite{Khot2002}, and a proof of it was released by OpenAI on October~6, 2026~\cite{OpenAI2026UGC,Moshkovitz2026}. Austrin, Khot and Safra proved that it is UG-hard, under randomized reductions, to approximate the independent set problem in a degree-$d$ graph within a factor $\Omega(d/\log^2d)$~\cite{AustrinKhotSafra2011}. Chalermsook, Laekhanukit and Nanongkai proved that, for every constant $\varepsilon>0$ and every sufficiently large $d\le\operatorname{polylog}n$, approximating MIM on $d$-regular graphs within a factor $d^{1/2-\varepsilon}$ is hard unless $\mathrm{NP}\subseteq\mathrm{ZPTIME}(n^{\operatorname{polylog}n})$~\cite{ChalermsookLaekhanukitNanongkai2013}.
+\paragraph{Hardness of approximation.} Trevisan proved that the maximum independent set problem on graphs of maximum degree at most $k$ is hard to approximate within a factor $k/2^{O(\sqrt{\log k})}$ unless $\mathrm{P}=\mathrm{NP}$~\cite{Trevisan2001}. The Unique Games Conjecture (UGC) was formulated by Khot~\cite{Khot2002}, and a proof of it was released by OpenAI on October~6, 2026~\cite{OpenAI2026UGC,Moshkovitz2026}. Austrin, Khot and Safra proved that it is UG-hard, under randomized reductions, to approximate the independent set problem in a degree-$d$ graph within a factor $\Omega(d/\log^2d)$~\cite{AustrinKhotSafra2011}, and Bhangale and Khot proved that this factor is NP-hard under randomized reductions, for all sufficiently large constants $d$~\cite{BhangaleKhot2022}. Ko proved that $\mathrm{NP}\subseteq\mathrm{BPP}$ implies $\mathrm{NP}=\mathrm{RP}$~\cite{Ko1982}. Chalermsook, Laekhanukit and Nanongkai proved that, for every constant $\varepsilon>0$ and every sufficiently large $d\le\operatorname{polylog}n$, approximating MIM on $d$-regular graphs within a factor $d^{1/2-\varepsilon}$ is hard unless $\mathrm{NP}\subseteq\mathrm{ZPTIME}(n^{\operatorname{polylog}n})$~\cite{ChalermsookLaekhanukitNanongkai2013}.
 
 \paragraph{Formal verification.} The formalization uses the Lean~4 theorem prover~\cite{deMoura2021} and its mathematical library Mathlib~\cite{Mathlib2020}.
 
@@ -196,8 +196,8 @@ Let $G$ be a $d$-regular graph with $d\ge2$ and edge set $E$, let $D=2d-2$, and 
 By Lemma~\ref{lem:line} the graph $L(G)$ is $D$-regular, it has $|E|$ vertices, and $\rho(L(G))=\operatorname{mim}(G)$; the $2$-packings and the maximal $2$-packings of $L(G)$ are the induced matchings and the maximal induced matchings of $G$. Theorem~\ref{thm:regular} applied to $L(G)$ gives the three statements.
 \end{proof}
 
-\section{Guarantees, approximation and hardness}\label{sec:hyp}
-Let $\mathrm{UGC}$ be the Unique Games Conjecture~\cite{Khot2002}, for which a proof was released by OpenAI~\cite{OpenAI2026UGC}, and let $\mathrm{P}=\mathrm{NP}$ be the statement that P equals NP. For $d\ge2$ and a real number $r\ge1$, a \emph{polynomial-time $r$-approximation for $d$} is a polynomial-time algorithm that, given a $d$-regular graph $G$ and $M\ge0$ with $w(F_0)<M$ for the triangle graph $H_M(L(G))$, returns an edge dominating set of $H_M(L(G))$ of weight at most $r$ times the minimum weight of an edge dominating set of $H_M(L(G))$. By Theorem~\ref{thm:induced}(1) this minimum weight is $(|E|-\operatorname{mim}(G))/(2d-2)$, where $E$ is the edge set of $G$.
+\section{Guarantees, approximation and reduction}\label{sec:hyp}
+Let $\mathrm{P}$, $\mathrm{RP}$ and $\mathrm{NP}$ be the classes of problems decided in polynomial time by deterministic algorithms, by randomized algorithms with one-sided error and by nondeterministic algorithms, and let $\log$ be the natural logarithm. For $d\ge2$ and a real number $r\ge1$, a \emph{polynomial-time $r$-approximation of the minimum weight for $d$} is a polynomial-time algorithm that, given a $d$-regular graph $G$ and $M\ge0$ with $w(F_0)<M$ for the triangle graph $H_M(L(G))$, returns an edge dominating set of $H_M(L(G))$ of weight at most $r$ times the minimum weight of an edge dominating set of $H_M(L(G))$. By Theorem~\ref{thm:induced}(1) this minimum weight is $(|E|-\operatorname{mim}(G))/(2d-2)$, where $E$ is the edge set of $G$.
 
 \begin{definition}\label{def:guarantee}
 Let $d\ge2$, let $D=2d-2$ and let $\rho$ be a rational number. The number $\rho$ is a \emph{guarantee for $d$} if the following hold for every $d$-regular graph $G$ with edge set $E$, every $M\ge0$ with $w(F_0)<M$ for the triangle graph $H_M(L(G))$ and every maximal induced matching $J$ of $G$.
@@ -220,7 +220,7 @@ and $w(F')\ge n/(D+1)$ for every edge dominating set $F'$ of $H_M(L(G))$ by Theo
 \end{proof}
 
 \begin{theorem}\label{thm:approx}
-For every $d\ge2$ and every rational number $\rho$ that is a guarantee for $d$, there is a polynomial-time $\rho$-approximation for $d$.
+For every $d\ge2$ and every rational number $\rho$ that is a guarantee for $d$, there is a polynomial-time $\rho$-approximation of the minimum weight for $d$.
 \end{theorem}
 
 \begin{proof}
@@ -231,9 +231,25 @@ Each $x\in E\setminus J$ has at most one neighbor in $J$, since two such neighbo
 Every vertex of $X$ outside $J$ is an endpoint of an edge of $F$. Since $J$ is independent in $X$, every border of $H$ has an endpoint outside $J$ and shares it with an edge of $F$, and so does every left or right edge with an endpoint in $E\setminus J$. The remaining edges are the left or right edges with an endpoint $j\in J$ of an edge $e$ of $X$ between $j$ and some $x$. Then $x\notin J$ and $y_x=j$, so $e_x=e$, and the edge of $F$ with the endpoint $x$ shares $w_e$ with that edge. Hence $F$ is an edge dominating set of $H$ without borders. The edges of $F$ have distinct endpoints in $E\setminus J$, so $w(F)=(|E|-|J|)/D$, and $(|E|-|J|)/D\le\rho\,w(F')$ for every edge dominating set $F'$ of $H$ since $\rho$ is a guarantee for $d$. Constructing $X$, inspecting the vertices at distance at most two and selecting the edges take polynomial time.
 \end{proof}
 
-\begin{hypothesis}[UG-hardness of MIM]\label{hyp:hard}
-If $\mathrm{UGC}$ holds, there are $c_0>0$ and $d_1$ such that for every $d\ge d_1$ and every real number $r$ with $1\le r\le c_0\,d/\log^2d$, the existence of a polynomial-time $r$-approximation for $d$ implies $\mathrm{P}=\mathrm{NP}$.
-\end{hypothesis}
+\begin{definition}\label{def:mimapprox}
+Let $d\ge1$ and $k\ge1$ be integers and let $r\ge1$ be a real number. A \emph{polynomial-time $r$-approximation of MIM on $d$-regular graphs} is a polynomial-time algorithm that, given a $d$-regular graph $G$, returns an induced matching of $G$ with at least $\operatorname{mim}(G)/r$ edges. For a graph $X$, let $\alpha(X)$ be the largest size of an independent set of $X$. A \emph{polynomial-time $r$-approximation of the maximum independent set problem on graphs of maximum degree at most $k$} is a polynomial-time algorithm that, given a graph $X$ of maximum degree at most $k$, returns an independent set of $X$ with at least $\alpha(X)/r$ vertices.
+\end{definition}
+
+\begin{theorem}[Reduction]\label{thm:reduction}
+Let $k\ge1$ and $d\ge2k+1$ be integers and let $r\ge1$ be a real number. A polynomial-time $r$-approximation of MIM on $d$-regular graphs gives a polynomial-time $2r$-approximation of the maximum independent set problem on graphs of maximum degree at most $k$.
+\end{theorem}
+
+\begin{proof}
+Let $X$ be a graph of maximum degree at most $k$. Replace every vertex $v$ of $X$ by two adjacent vertices $v_0$ and $v_1$, and for every edge $u - v$ of $X$ join both of $u_0,u_1$ to both of $v_0,v_1$. In the resulting graph $B$, the vertex $v_b$, $b\in\{0,1\}$, has degree $1+2\deg_X(v)\le2k+1\le d$. Take $d$ left copies and $d$ right copies of $B$, each numbered by the integers modulo $d$, and let $t_v=d-1-2\deg_X(v)$, so that $0\le t_v<d$. For every vertex $v_b$, every left copy $i$ and every integer $s$ with $0\le s<t_v$, join $v_b$ in the left copy $i$ to $v_b$ in the right copy $i+s$. Since $t_v<d$, these edges are distinct, and they give every copy of $v_b$, left or right, exactly $t_v$ further neighbors. The resulting graph $G$ has no loops and no parallel edges, it is $d$-regular, and it has $4d|V(X)|$ vertices.
+
+Let $I$ be an independent set of $X$. The edges $v_0 - v_1$ for $v\in I$ in all left copies are pairwise not touching. An edge of $G$ that touches two of them joins a vertex of the pair of $u$ to a vertex of the pair of $v$ for distinct $u,v\in I$ in one left copy, since no edge joins two left copies, and such an edge exists only if $u - v$ is an edge of $X$, which it is not. These $d|I|$ edges therefore form an induced matching of $G$, and $\operatorname{mim}(G)\ge d\,\alpha(X)$.
+
+Conversely, let $J$ be an induced matching of $G$ and choose one endpoint of every edge of $J$. The chosen vertices are distinct, and no two of them are adjacent, since an edge between them would touch two edges of $J$. One of the $2d$ copies of $B$ contains at least $|J|/(2d)$ chosen vertices. In that copy, the map $v_b\mapsto v$ is injective on the chosen vertices, because $v_0$ and $v_1$ are adjacent, and its image is independent in $X$, because the pairs of adjacent vertices of $X$ are completely joined. If $J$ is returned by the polynomial-time $r$-approximation of MIM on $d$-regular graphs, this gives an independent set of $X$ with at least
+\[
+\frac{|J|}{2d}\ge\frac{\operatorname{mim}(G)}{2dr}\ge\frac{\alpha(X)}{2r}
+\]
+vertices. For fixed $d$, constructing $G$ and extracting the independent set take polynomial time.
+\end{proof}
 
 \section{Main theorem}\label{sec:mainthm}
 \begin{theorem}[Main theorem]\label{thm:main}
@@ -248,14 +264,24 @@ Let $c>0$. There is $d_0$ such that for every $d\ge\max(d_0,2)$, with $D=2d-2$, 
 \end{enumerate}
 Moreover, the following holds.
 \begin{enumerate}
-\item[(3)] If $\mathrm{UGC}$ holds and Hypothesis~\ref{hyp:hard} holds, then $\mathrm{P}=\mathrm{NP}$.
+\item[(3)] There are $C>0$ and $d_2$ such that for every $d\ge d_2$ and every real number $r$ with $1\le r\le d/2^{C\sqrt{\log d}}$, the existence of a polynomial-time $r$-approximation of MIM on $d$-regular graphs implies $\mathrm{P}=\mathrm{NP}$. There are $c_0>0$ and $d_3$ such that for every $d\ge d_3$ and every real number $r$ with $1\le r\le c_0\,d/\log^2d$, the existence of a polynomial-time $r$-approximation of MIM on $d$-regular graphs implies $\mathrm{RP}=\mathrm{NP}$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
 (1) The inequality $D^2+D\le2D^2+2$ is $D^2-D+2\ge0$. Since $\log^2D=o(D)$, there is $d_0\ge2$ with $\log^2D\le\frac c2D$ for all $D\ge d_0$; as $D=2d-2\ge d\ge d_0$, we get $c\,D/\log^2D\ge2\ge D(D+1)/(D^2+1)$. (2) is Theorem~\ref{thm:induced}(1) and~(3), which hold for every $d\ge2$.
 
-(3) Let $c_0>0$ and $d_1$ be given by Hypothesis~\ref{hyp:hard}, which applies since $\mathrm{UGC}$ holds. Since $\log^2d=o(d)$, there is $d_2$ with $c_0\,d/\log^2d\ge2$ for every $d\ge d_2$. Let $d=\max(d_1,d_2,2)$, $D=2d-2$ and $\rho=\frac{D(D+1)}{D^2+1}$. By Proposition~\ref{prop:guarantee}, $\rho$ is a guarantee for $d$, so Theorem~\ref{thm:approx} gives a polynomial-time $\rho$-approximation for $d$. Since $D\ge1$ we have $\rho\ge1$, and $\rho\le2\le c_0\,d/\log^2d$ by the proof of (1); as $d\ge d_1$, Hypothesis~\ref{hyp:hard} gives $\mathrm{P}=\mathrm{NP}$.
+(3) By the theorem of Trevisan~\cite{Trevisan2001}, there are $A>0$ and $k_0$ such that for every $k\ge k_0$ and every real number $s$ with $1\le s\le k/2^{A\sqrt{\log k}}$, a polynomial-time $s$-approximation of the maximum independent set problem on graphs of maximum degree at most $k$ implies $\mathrm{P}=\mathrm{NP}$. Let $C=A+1$ and $d_2=\max(2k_0+1,\lceil e^9\rceil)$, let $d\ge d_2$, $k=\lfloor(d-1)/2\rfloor$ and $1\le r\le d/2^{C\sqrt{\log d}}$. Then $k\ge\max(k_0,1)$, $2k+1\le d\le4k$ and $\log d\ge9$, so $2^{\sqrt{\log d}}\ge8$, and $2^{A\sqrt{\log k}}\le2^{A\sqrt{\log d}}$ since $k\le d$. Hence
+\[
+2r\le\frac{2d}{2^{A\sqrt{\log d}}\,2^{\sqrt{\log d}}}\le\frac{d}{4\cdot2^{A\sqrt{\log d}}}\le\frac{k}{2^{A\sqrt{\log k}}}.
+\]
+By Theorem~\ref{thm:reduction}, a polynomial-time $r$-approximation of MIM on $d$-regular graphs gives a polynomial-time $2r$-approximation of the maximum independent set problem on graphs of maximum degree at most $k$, so $\mathrm{P}=\mathrm{NP}$.
+
+By the theorem of Bhangale and Khot~\cite[Theorem~1.3]{BhangaleKhot2022}, which uses the randomized sparsification of Austrin, Khot and Safra~\cite{AustrinKhotSafra2011}, there are $a>0$ and $k_0$ such that for every $k\ge k_0$, approximating the maximum independent set problem on graphs of maximum degree at most $k$ within a factor $a\,k/\log^2k$ is NP-hard under randomized reductions. Let $c_0=a/6$ and $d_3=\max(2k_0+1,6)$, let $d\ge d_3$, $k=\lfloor(d-1)/2\rfloor$ and $1\le r\le c_0\,d/\log^2d$. Then $k\ge\max(k_0,2)$, $2k+1\le d\le3k$ and $0<\log k\le\log d$, so
+\[
+2r\le\frac{a\,d}{3\log^2d}\le\frac{a\,k}{\log^2d}\le\frac{a\,k}{\log^2k}.
+\]
+By Theorem~\ref{thm:reduction}, a polynomial-time $r$-approximation of MIM on $d$-regular graphs gives a polynomial-time $2r$-approximation of the maximum independent set problem on graphs of maximum degree at most $k$. Composed with the randomized reduction from an NP-complete problem, it gives $\mathrm{NP}\subseteq\mathrm{BPP}$, and therefore $\mathrm{NP}=\mathrm{RP}$ by the theorem of Ko~\cite{Ko1982}.
 \end{proof}
 
 \begin{corollary}\label{cor:decision}
@@ -267,7 +293,7 @@ If $\operatorname{mim}(G)\ge k$, Theorem~\ref{thm:main}(2)(a) gives an edge domi
 \end{proof}
 
 \section{Formal Verification in Lean 4}\label{sec:lean}
-The Lean~4 project \texttt{Maryam} formalizes Theorems~\ref{thm:char}, \ref{thm:basic}, \ref{thm:lower}, \ref{thm:upper}, \ref{thm:pay}, \ref{thm:regular} and~\ref{thm:induced}, Lemma~\ref{lem:line}, Proposition~\ref{prop:guarantee}, Theorem~\ref{thm:approx} and the main Theorem~\ref{thm:main}~\cite{Vega2026Maryam}. The module \texttt{Semantics} defines the edges of the graph, the degree, the triangle graph with its edges and weights, the endpoints of an edge, the edge dominating sets and the set of endpoints of a set of edges. The module \texttt{Reduction} proves Theorem~\ref{thm:char}, the module \texttt{Cost} proves Theorems~\ref{thm:basic}, \ref{thm:lower}, \ref{thm:upper} and~\ref{thm:pay}, the module \texttt{Packing} defines neighborhoods, $2$-packings, maximal $2$-packings and $\rho$, the module \texttt{Regular} proves Lemma~\ref{lem:cost-regular} and Theorem~\ref{thm:regular}, the module \texttt{LineGraph} defines touching edges, induced matchings, $\operatorname{mim}$ and the line graph and proves Lemma~\ref{lem:line} and Theorem~\ref{thm:induced}, and the module \texttt{Main} defines the guarantees (Definition~\ref{def:guarantee}) as \texttt{EDSGuarantee}, the approximations as \texttt{Approx} and Hypothesis~\ref{hyp:hard} as \texttt{MIMHardness}, proves Proposition~\ref{prop:guarantee} and Theorem~\ref{thm:approx}, and proves Theorem~\ref{thm:main} as \texttt{Maryam.main\_theorem}. The theorem \texttt{Maryam.main\_theorem} is also published on Prove2.me~\cite{Vega2026Prove2Me}. In the Lean statement, $\mathrm{UGC}$ and $\mathrm{P}=\mathrm{NP}$ are arbitrary propositions and running times are not modelled: \texttt{Approx}~$d$~$r$ states that for every $d$-regular graph $G$ and every $M\ge0$ with $w(F_0)<M$ for $H_M(L(G))$ there is an edge dominating set of $H_M(L(G))$ of weight at most $r$ times the weight of every edge dominating set, and Theorem~\ref{thm:approx} is proved from a maximal induced matching of $G$. The structure \texttt{Regular} states that the graph has no loops, no two written edges on the same pair of vertices, and all degrees equal to $d>0$. Corollary~\ref{cor:decision} follows from the first part of \texttt{Maryam.main\_theorem} and is not stated separately in Lean. The modules contain no \texttt{sorry}.
+The Lean~4 project \texttt{Maryam} formalizes Theorems~\ref{thm:char}, \ref{thm:basic}, \ref{thm:lower}, \ref{thm:upper}, \ref{thm:pay}, \ref{thm:regular} and~\ref{thm:induced}, Lemma~\ref{lem:line}, Proposition~\ref{prop:guarantee}, Theorem~\ref{thm:approx} and the main Theorem~\ref{thm:main}~\cite{Vega2026Maryam}. The module \texttt{Semantics} defines the edges of the graph, the degree, the triangle graph with its edges and weights, the endpoints of an edge, the edge dominating sets and the set of endpoints of a set of edges. The module \texttt{Reduction} proves Theorem~\ref{thm:char}, the module \texttt{Cost} proves Theorems~\ref{thm:basic}, \ref{thm:lower}, \ref{thm:upper} and~\ref{thm:pay}, the module \texttt{Packing} defines neighborhoods, $2$-packings, maximal $2$-packings and $\rho$, the module \texttt{Regular} proves Lemma~\ref{lem:cost-regular} and Theorem~\ref{thm:regular}, the module \texttt{LineGraph} defines touching edges, induced matchings, $\operatorname{mim}$ and the line graph and proves Lemma~\ref{lem:line} and Theorem~\ref{thm:induced}, and the module \texttt{Main} defines the guarantees (Definition~\ref{def:guarantee}) as \texttt{EDSGuarantee} and the approximations of the minimum weight as \texttt{EDSApprox}, proves Proposition~\ref{prop:guarantee} and Theorem~\ref{thm:approx}, states Theorem~\ref{thm:reduction} and the theorems of Trevisan and of Bhangale and Khot as \texttt{ISReduction}, \texttt{TrevisanHardness} and \texttt{BhangaleKhotHardness}, and proves Theorem~\ref{thm:main} as \texttt{Maryam.mim\_hardness\_theorem}. The theorem \texttt{Maryam.mim\_hardness\_theorem} is prepared for Prove2.me in the folder \texttt{prove2me/platform\_hardness} of the repository. Running times are not modelled in Lean. \texttt{EDSApprox}~$d$~$r$ states that for every $d$-regular graph $G$ and every $M\ge0$ with $w(F_0)<M$ for $H_M(L(G))$ there is an edge dominating set of $H_M(L(G))$ of weight at most $r$ times the weight of every edge dominating set, and Theorem~\ref{thm:approx} is proved from a maximal induced matching of $G$. In part (3) of the Lean statement, $\mathrm{P}=\mathrm{NP}$ and $\mathrm{RP}=\mathrm{NP}$ are arbitrary propositions, the existence of polynomial-time $r$-approximations of MIM on $d$-regular graphs and of the maximum independent set problem on graphs of maximum degree at most $k$ are arbitrary predicates \texttt{MIMApprox} and \texttt{ISApprox}, and Theorem~\ref{thm:reduction} and the theorems of Trevisan and of Bhangale and Khot are hypotheses; Lean verifies the choice of $C$, $c_0$, $d_2$, $d_3$ and $k$ and the inequalities of the proof of (3). The structure \texttt{Regular} states that the graph has no loops, no two written edges on the same pair of vertices, and all degrees equal to $d>0$. Corollary~\ref{cor:decision} follows from the first part of \texttt{Maryam.mim\_hardness\_theorem} and is not stated separately in Lean. The modules contain no \texttt{sorry}.
 
 \begin{center}
 \small
@@ -287,18 +313,19 @@ Lemma~\ref{lem:line} & \texttt{Maryam.lineRel\_regular}, \texttt{Maryam.packing\
 Theorem~\ref{thm:induced} & \texttt{Maryam.induced\_matching\_main\_theorem} \\
 Definition~\ref{def:guarantee} & \texttt{Maryam.EDSGuarantee} \\
 Proposition~\ref{prop:guarantee} & \texttt{Maryam.eds\_guarantee} \\
-Theorem~\ref{thm:approx} & \texttt{Maryam.Approx}, \texttt{Maryam.exists\_maximal\_induced\_matching}, \texttt{Maryam.guarantee\_approx} \\
-Hypothesis~\ref{hyp:hard} & \texttt{Maryam.MIMHardness} \\
+Theorem~\ref{thm:approx} & \texttt{Maryam.EDSApprox}, \texttt{Maryam.exists\_maximal\_induced\_matching}, \texttt{Maryam.guarantee\_approx} \\
+Theorem~\ref{thm:reduction} & \texttt{Maryam.ISReduction} (hypothesis) \\
+\cite{Trevisan2001}, \cite[Theorem~1.3]{BhangaleKhot2022} & \texttt{Maryam.TrevisanHardness}, \texttt{Maryam.BhangaleKhotHardness} (hypotheses) \\
 Theorem~\ref{thm:main}(1) & \texttt{Maryam.maximal\_ratio\_le\_two}, \texttt{Maryam.maximal\_ratio\_small} \\
-Theorem~\ref{thm:main}(3) & \texttt{Maryam.one\_le\_maximal\_ratio}, \texttt{Maryam.two\_le\_threshold} \\
-Theorem~\ref{thm:main} & \texttt{Maryam.main\_theorem} \\
+Theorem~\ref{thm:main}(3) & \texttt{Maryam.mim\_hardness\_det}, \texttt{Maryam.mim\_hardness\_rand} \\
+Theorem~\ref{thm:main} & \texttt{Maryam.mim\_hardness\_theorem} \\
 \end{tabular}
 \end{center}
 
-\texttt{Challenge.lean} contains the definitions and the proofs of all modules together with the public statement \texttt{Maryam.Public.main\_theorem}, and \texttt{Solution.lean} proves the same statement from the modules.
+\texttt{Challenge.lean} contains the definitions and the proofs of all modules together with the public statement \texttt{Maryam.Public.mim\_hardness\_theorem}, and \texttt{Solution.lean} proves the same statement from the modules.
 
 \section{Conclusions}\label{sec:concl}
-The paper characterizes the edge dominating sets of the triangle graph $H_M(G)$ by three conditions on their endpoints, and bounds their weight from below and from above by the cost of independent sets of $G$. For $D$-regular graphs the minimum weight is $(n-\rho)/D$. For a $d$-regular graph $G$ with $D=2d-2$, the minimum weight for the line graph is $(|E|-\operatorname{mim}(G))/D$, a maximal induced matching gives an edge dominating set within the factor $\frac{D(D+1)}{D^2+1}$ of the minimum, and for every $c>0$ and all sufficiently large $d$ this factor is at most $2$ and at most $c\,D/\log^2D$. A maximal induced matching and this edge dominating set are computed in polynomial time, so every guarantee is attained by a polynomial-time approximation, and if the Unique Games Conjecture and Hypothesis~\ref{hyp:hard} hold, then $\mathrm{P}=\mathrm{NP}$. All the results are proved in Lean~4.
+The paper characterizes the edge dominating sets of the triangle graph $H_M(G)$ by three conditions on their endpoints, and bounds their weight from below and from above by the cost of independent sets of $G$. For $D$-regular graphs the minimum weight is $(n-\rho)/D$. For a $d$-regular graph $G$ with $D=2d-2$, the minimum weight for the line graph is $(|E|-\operatorname{mim}(G))/D$, a maximal induced matching gives an edge dominating set within the factor $\frac{D(D+1)}{D^2+1}$ of the minimum, and for every $c>0$ and all sufficiently large $d$ this factor is at most $2$ and at most $c\,D/\log^2D$. A maximal induced matching and this edge dominating set are computed in polynomial time, so every guarantee is attained by a polynomial-time approximation of the minimum weight. A reduction of the maximum independent set problem on graphs of maximum degree at most $k$ to MIM on $d$-regular graphs with $d\ge2k+1$ shows, with the theorems of Trevisan and of Bhangale and Khot, that approximating MIM on $d$-regular graphs within $d/2^{C\sqrt{\log d}}$ implies $\mathrm{P}=\mathrm{NP}$ and within $c_0\,d/\log^2d$ implies $\mathrm{RP}=\mathrm{NP}$. The combinatorial results and the derivation of these ranges are proved in Lean~4.
 
 \subsection*{AI Provenance}
 The author would like to thank Royce Ortiz for his support, which made it possible for the author to have access to the AI tool used in this work. The author used Claude Sonnet 5.5 to assist in deriving the proofs, in writing the Lean 4 formalization, and in preparing this manuscript. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication.
